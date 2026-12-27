@@ -11,11 +11,11 @@
                 <div class="small muted">{{.Host}}{{with .Account}} · only {{.}}{{end}} · {{range $i, $e := split
                     .Events ","}}{{if $i}}, {{end}}{{$e}}{{end}}</div>
             </div>
-            <form method="post" action="{{$.U " /webhooks"}}/{{.ID}}/test">{{template "csrf" $}}<button
+            <form method="post" action="{{$.U "/webhooks"}}/{{.ID}}/test">{{template "csrf" $}}<button
                     class="btn sm">Send test</button></form>
-            <form method="post" action="{{$.U " /webhooks"}}/{{.ID}}/toggle">{{template "csrf" $}}<button
+            <form method="post" action="{{$.U "/webhooks"}}/{{.ID}}/toggle">{{template "csrf" $}}<button
                     class="btn sm">{{if .Enabled}}Pause{{else}}Resume{{end}}</button></form>
-            <form method="post" action="{{$.U " /webhooks"}}/{{.ID}}/delete" data-confirm="Remove this webhook?">
+            <form method="post" action="{{$.U "/webhooks"}}/{{.ID}}/delete" data-confirm="Remove this webhook?">
                 {{template "csrf" $}}<button class="btn sm danger">Remove</button></form>
             {{if eq .Kind "json"}}<details class="small" style="width:100%">
                 <summary style="cursor:pointer">Signing secret</summary><code>{{.Key}}</code> <button type="button"

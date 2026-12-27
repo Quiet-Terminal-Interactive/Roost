@@ -13,9 +13,9 @@
                     queue{{else}}Publishes straight away{{end}} · checked {{ago .CheckedAt}}</div>{{with .Error}}<div
                     class="small" style="color:var(--danger)">{{.}}</div>{{end}}
             </div><span class="icons">{{range .Accounts}}{{template "pi" dict "ID" .Platform "Class" ""}}{{end}}</span>
-            {{if $.Can "admin"}}<form method="post" action="{{$.U " /feeds"}}/{{.ID}}/toggle">{{template "csrf"
+            {{if $.Can "admin"}}<form method="post" action="{{$.U "/feeds"}}/{{.ID}}/toggle">{{template "csrf"
                 $}}<button class="btn sm">{{if .Enabled}}Pause{{else}}Resume{{end}}</button></form>
-            <form method="post" action="{{$.U " /feeds"}}/{{.ID}}/delete" data-confirm="Remove this feed?">{{template
+            <form method="post" action="{{$.U "/feeds"}}/{{.ID}}/delete" data-confirm="Remove this feed?">{{template
                 "csrf" $}}<button class="btn sm danger">Remove</button></form>{{end}}
         </div>{{else}}<div class="empty">
             <p>No feeds yet. Add your blog, podcast or YouTube channel feed and new items are posted for you.</p>

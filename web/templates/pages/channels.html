@@ -13,15 +13,15 @@
         </div>
         {{if not .Enabled}}<span class="loz">Paused</span>{{else if .Error}}<span
             class="loz failed">Broken</span>{{end}}
-        {{if $.Can "admin"}}<a class="btn sm" href="{{$.U " /connect"}}/{{.Platform}}">Reconnect</a>
-        <form method="post" action="{{$.U " /channels"}}/{{.ID}}/toggle">{{template "csrf" $}}<button
+        {{if $.Can "admin"}}<a class="btn sm" href="{{$.U "/connect"}}/{{.Platform}}">Reconnect</a>
+        <form method="post" action="{{$.U "/channels"}}/{{.ID}}/toggle">{{template "csrf" $}}<button
                 class="btn sm">{{if .Enabled}}Pause{{else}}Resume{{end}}</button></form>
-        <form method="post" action="{{$.U " /channels"}}/{{.ID}}/delete"
+        <form method="post" action="{{$.U "/channels"}}/{{.ID}}/delete"
             data-confirm="Disconnect {{.Name}}? Its post history and numbers here are removed too.">{{template "csrf"
             $}}<button class="btn sm danger">Disconnect</button></form>{{end}}
     </div>{{end}}</section>{{end}}
 {{if .Can "admin"}}<h2>Connect a channel</h2>
-<div class="grid g3">{{range .Data.Platforms}}{{if .Ready}}<a class="plat" href="{{$.U " /connect"}}/{{.ID}}">{{template
+<div class="grid g3">{{range .Data.Platforms}}{{if .Ready}}<a class="plat" href="{{$.U "/connect"}}/{{.ID}}">{{template
         "pi" dict "ID" .ID "Class" "lg"}}<b>{{.Name}}</b></a>{{else}}<div class="plat off">{{template "pi" dict "ID" .ID
         "Class" "lg"}}<div><b>{{.Name}}</b>
             <div class="small">{{if $.User.IsAdmin}}<a href="/admin#p-{{.ID}}">Add a developer app</a>{{else}}Not set up

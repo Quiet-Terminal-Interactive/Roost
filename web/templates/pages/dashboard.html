@@ -3,49 +3,48 @@
     <div>
         <h1>{{.Org.Name}}</h1>
     </div>
-    <div class="actions"><a class="btn" href="{{.U " /calendar"}}">Open calendar</a></div>
+    <div class="actions"><a class="btn" href="{{.U "/calendar"}}">Open calendar</a></div>
 </div>
 {{range .Data.Broken}}<div class="flash error"><span><b>{{.Name}}</b> ({{(platform .Platform).Name}}): {{.Error}} {{if
-        $.Can "admin"}}<a href="{{$.U " /connect/"}}{{.Platform}}">Reconnect</a>{{end}}</span></div>{{end}}
+        $.Can "admin"}}<a href="{{$.U "/connect/"}}{{.Platform}}">Reconnect</a>{{end}}</span></div>{{end}}
 {{if or (eq (index $n "channels") 0) (eq (index $n "posts") 0)}}<section class="card" style="margin-bottom:20px">
     <header>
         <h2>Get started</h2>
     </header>
-    <div class="chan"><span class="loz {{if index $n " channels"}}ok{{end}}">{{if index $n
+    <div class="chan"><span class="loz {{if index $n "channels"}}ok{{end}}">{{if index $n
             "channels"}}Done{{else}}1{{end}}</span>
         <div class="grow">Connect the accounts you post to</div>{{if not (index $n "channels")}}<a class="btn primary"
-            href="{{.U " /channels"}}">Connect a channel</a>{{end}}
+            href="{{.U "/channels"}}">Connect a channel</a>{{end}}
     </div>
     <div class="chan"><span class="loz">2</span>
-        <div class="grow">Write your first post</div><a class="btn" href="{{.U " /compose"}}">Create post</a>
+        <div class="grow">Write your first post</div><a class="btn" href="{{.U "/compose"}}">Create post</a>
     </div>
-    <div class="chan"><span class="loz {{if index $n " hooks"}}ok{{end}}">{{if index $n
+    <div class="chan"><span class="loz {{if index $n "hooks"}}ok{{end}}">{{if index $n
             "hooks"}}Done{{else}}3{{end}}</span>
         <div class="grow">Optional: announce new posts in Discord, Slack or your own app</div>{{if .Can "admin"}}<a
-            class="btn" href="{{.U " /webhooks"}}">Add a webhook</a>{{end}}
+            class="btn" href="{{.U "/webhooks"}}">Add a webhook</a>{{end}}
     </div>
 </section>{{end}}
-<div class="tiles"><a class="tile" href="{{.U " /posts?tab=scheduled"}}"><b>{{num (index $n
-            "scheduled")}}</b><span>Scheduled</span></a><a class="tile" href="{{.U " /posts?tab=drafts"}}"><b>{{num
-            (index $n "drafts")}}</b><span>Drafts</span></a><a class="tile" href="{{.U " /analytics"}}"><b>{{num (index
-            $n "published")}}</b><span>Published in 30 days</span></a><a class="tile" href="{{.U "
-        /channels"}}"><b>{{num (index $n "channels")}}</b><span>Channels</span></a></div>
+<div class="tiles"><a class="tile" href="{{.U "/posts?tab=scheduled"}}"><b>{{num (index $n
+            "scheduled")}}</b><span>Scheduled</span></a><a class="tile" href="{{.U "/posts?tab=drafts"}}"><b>{{num
+            (index $n "drafts")}}</b><span>Drafts</span></a><a class="tile" href="{{.U "/analytics"}}"><b>{{num (index
+            $n "published")}}</b><span>Published in 30 days</span></a><a class="tile" href="{{.U "/channels"}}"><b>{{num (index $n "channels")}}</b><span>Channels</span></a></div>
 <div class="grid g2">
     <section class="card">
         <header>
-            <h2>Coming up</h2><a href="{{.U " /posts"}}">View all</a>
+            <h2>Coming up</h2><a href="{{.U "/posts"}}">View all</a>
         </header>{{if .Data.Up}}{{template "posts" dict "G" . "Posts" .Data.Up}}{{else}}<div class="empty">
             <p>Nothing is scheduled.</p>
         </div>{{end}}
     </section>
     <div class="stack">{{if .Data.Failed}}<section class="card">
             <header>
-                <h2>Needs attention</h2><a href="{{.U " /posts?tab=failed"}}">View all</a>
+                <h2>Needs attention</h2><a href="{{.U "/posts?tab=failed"}}">View all</a>
             </header>{{template "posts" dict "G" . "Posts" .Data.Failed}}
         </section>{{end}}
         <section class="card">
             <header>
-                <h2>Recently published</h2><a href="{{.U " /posts?tab=published"}}">View all</a>
+                <h2>Recently published</h2><a href="{{.U "/posts?tab=published"}}">View all</a>
             </header>{{if .Data.Recent}}{{template "posts" dict "G" . "Posts" .Data.Recent}}{{else}}<div class="empty">
                 <p>Published posts show up here.</p>
             </div>{{end}}

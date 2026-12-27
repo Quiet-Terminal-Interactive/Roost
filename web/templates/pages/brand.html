@@ -70,19 +70,17 @@
                         this bio: <span class="pre">{{$r.Bio}}</span> <button type="button" class="btn sm"
                             data-copy="{{$r.Bio}}">Copy</button></li>{{else if eq . "website"}}<li>Set the website to
                         <b>{{$b.Website}}</b> <button type="button" class="btn sm"
-                            data-copy="{{$b.Website}}">Copy</button></li>{{else if eq . "avatar"}}<li><a href="{{$.U "
-                            /brand"}}/{{$r.Account.ID}}/avatar">Download the picture</a> ({{index $r.Info.Profile.Avatar
-                        0}}×{{index $r.Info.Profile.Avatar 1}}) and upload it</li>{{else}}<li><a href="{{$.U "
-                            /brand"}}/{{$r.Account.ID}}/banner">Download the banner</a> ({{index $r.Info.Profile.Banner
+                            data-copy="{{$b.Website}}">Copy</button></li>{{else if eq . "avatar"}}<li><a href="{{$.U "/brand"}}/{{$r.Account.ID}}/avatar">Download the picture</a> ({{index $r.Info.Profile.Avatar
+                        0}}×{{index $r.Info.Profile.Avatar 1}}) and upload it</li>{{else}}<li><a href="{{$.U "/brand"}}/{{$r.Account.ID}}/banner">Download the banner</a> ({{index $r.Info.Profile.Banner
                         0}}×{{index $r.Info.Profile.Banner 1}}) and upload it</li>{{end}}{{end}}</ol>
                 <div class="row">{{with .EditURL}}<a class="btn sm" href="{{.}}" target="_blank" rel="noopener">Open
                         {{$r.Info.Name}} settings</a>{{end}}{{if and (not .Auto) ($.Can "admin")}}<form method="post"
-                        action="{{$.U " /brand"}}/{{.Account.ID}}/done">{{template "csrf" $}}<button class="btn sm">Mark
+                        action="{{$.U "/brand"}}/{{.Account.ID}}/done">{{template "csrf" $}}<button class="btn sm">Mark
                             as done</button></form>{{end}}</div>
             </details>{{end}}
             {{if $.Can "admin"}}<details class="small">
                 <summary style="cursor:pointer" class="muted">Use a different name or bio here</summary>
-                <form method="post" action="{{$.U " /brand"}}/{{.Account.ID}}/override"
+                <form method="post" action="{{$.U "/brand"}}/{{.Account.ID}}/override"
                     style="margin-top:8px;max-width:480px">{{template "csrf" $}}<div class="field"><label
                             for="on-{{.Account.ID}}">Name</label><input id="on-{{.Account.ID}}" name="name" type="text"
                             value="{{.Profile.Name}}" placeholder="{{$b.Name}}"></div>{{if .Info.Profile.BioMax}}<div

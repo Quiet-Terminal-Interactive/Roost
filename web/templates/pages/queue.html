@@ -12,7 +12,6 @@
         class="muted small">{{.Org.Timezone}}</span></form>{{end}}
 <div class="cal" style="overflow-x:auto;grid-template-columns:repeat(7,minmax(104px,1fr))">{{range .Data.Cols}}<div
         class="dow">{{.Name}}</div>{{end}}{{range .Data.Cols}}<div class="cell">{{range .Slots}}<div
-            class="ev scheduled"><time>{{hm .Minute}}</time>{{if $.Can "editor"}}<form method="post" action="{{$.U "
-                /queue"}}/{{.ID}}/delete" class="right">{{template "csrf" $}}<button class="btn plain sm icon"
+            class="ev scheduled"><time>{{hm .Minute}}</time>{{if $.Can "editor"}}<form method="post" action="{{$.U "/queue"}}/{{.ID}}/delete" class="right">{{template "csrf" $}}<button class="btn plain sm icon"
                     style="height:18px" aria-label="Remove {{hm .Minute}}">×</button></form>{{end}}</div>{{end}}</div>
     {{end}}</div>{{end}}

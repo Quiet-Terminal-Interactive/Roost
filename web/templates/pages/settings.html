@@ -22,10 +22,10 @@
                 class="grow">
                 <div class="name">{{.User.Name}}</div>
                 <div class="small muted">{{.User.Email}}</div>
-            </div>{{if $adm}}<form method="post" action="{{$.U " /members"}}/{{.User.ID}}/role">{{template "csrf"
+            </div>{{if $adm}}<form method="post" action="{{$.U "/members"}}/{{.User.ID}}/role">{{template "csrf"
                 $}}<select name="role" aria-label="Role of {{.User.Name}}" data-auto>{{template "roles" .Role}}</select>
             </form>{{else}}<span class="loz">{{.Role}}</span>{{end}}{{if or $adm (eq .User.ID $.User.ID)}}<form
-                method="post" action="{{$.U " /members"}}/{{.User.ID}}/remove"
+                method="post" action="{{$.U "/members"}}/{{.User.ID}}/remove"
                 data-confirm="{{if eq .User.ID $.User.ID}}Leave this organisation?{{else}}Remove {{.User.Name}}?{{end}}">
                 {{template "csrf" $}}<button class="btn sm danger">{{if eq .User.ID
                     $.User.ID}}Leave{{else}}Remove{{end}}</button></form>{{end}}</div>{{end}}
@@ -33,14 +33,13 @@
             <div class="grow">
                 <div class="name">{{.Email}}</div>
                 <div class="small muted">Invited as {{.Role}}, expires {{ago .ExpiresAt}}</div>
-            </div>{{if $adm}}<form method="post" action="{{$.U " /invites"}}/{{.ID}}/delete">{{template "csrf"
+            </div>{{if $adm}}<form method="post" action="{{$.U "/invites"}}/{{.ID}}/delete">{{template "csrf"
                 $}}<button class="btn sm danger">Cancel</button></form>{{end}}
         </div>{{end}}
         {{if $adm}}<div class="body">{{with $d.InviteLink}}<div class="flash ok"><span>{{if $.App.Cfg.SMTP.Host}}We
                     emailed the invite. You can also share this link:{{else}}Send them this link. It's shown
                     once:{{end}}<br><code>{{.}}</code> <button type="button" class="btn sm"
-                        data-copy="{{.}}">Copy</button></span></div>{{end}}<form method="post" action="{{.U "
-                /invites"}}" class="row">{{template "csrf" .}}<input name="email" type="email"
+                        data-copy="{{.}}">Copy</button></span></div>{{end}}<form method="post" action="{{.U "/invites"}}" class="row">{{template "csrf" .}}<input name="email" type="email"
                     placeholder="name@example.com" aria-label="Email" class="grow" style="width:auto" required><select
                     name="role" aria-label="Role" style="width:auto">{{template "roles" "editor"}}</select><button
                     class="btn primary">Invite</button></form>
@@ -57,19 +56,18 @@
                 <div class="name">{{.Name}}</div>
                 <div class="small muted"><code>{{.Prefix}}…</code> last used {{ago .LastUsed}}</div>
             </div>
-            <form method="post" action="{{$.U " /tokens"}}/{{.ID}}/delete" data-confirm="Revoke this token?">{{template
+            <form method="post" action="{{$.U "/tokens"}}/{{.ID}}/delete" data-confirm="Revoke this token?">{{template
                 "csrf" $}}<button class="btn sm danger">Revoke</button></form>
         </div>{{end}}
         <div class="body">{{with $d.NewToken}}<div class="flash ok"><span>Copy your token now. It won't be shown
                     again.<br><code>{{.}}</code> <button type="button" class="btn sm"
-                        data-copy="{{.}}">Copy</button></span></div>{{end}}<form method="post" action="{{.U "
-                /tokens"}}" class="row">{{template "csrf" .}}<input name="name" type="text"
+                        data-copy="{{.}}">Copy</button></span></div>{{end}}<form method="post" action="{{.U "/tokens"}}" class="row">{{template "csrf" .}}<input name="name" type="text"
                     placeholder="What is it for?" aria-label="Token name" class="grow" style="width:auto"
                     required><button class="btn">Create token</button></form>
             <p class="help">A token can do what you can do in this organisation.</p>
         </div>
     </section>{{end}}
-    {{if .Can "owner"}}<form method="post" action="{{.U " /delete"}}" class="card body"
+    {{if .Can "owner"}}<form method="post" action="{{.U "/delete"}}" class="card body"
         data-confirm="Delete {{.Org.Name}} for good?">{{template "csrf" .}}<h2>Delete organisation</h2>
         <p class="subtle">Removes its channels, posts, media and settings for everyone, and cancels any subscription.
             Published posts stay on the platforms. This can't be undone.</p>

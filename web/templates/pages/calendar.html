@@ -1,5 +1,5 @@
-{{define "ev"}}<a class="ev {{.P.Status}}" href="{{.G.U " /posts"}}/{{.P.ID}}" data-id="{{.P.ID}}"
-    data-time="{{.G.Clock .P.ScheduledAt}}" draggable="{{if and (.G.Can " editor") (or (eq .P.Status "scheduled" ) (eq
+{{define "ev"}}<a class="ev {{.P.Status}}" href="{{.G.U "/posts"}}/{{.P.ID}}" data-id="{{.P.ID}}"
+    data-time="{{.G.Clock .P.ScheduledAt}}" draggable="{{if and (.G.Can "editor") (or (eq .P.Status "scheduled" ) (eq
     .P.Status "draft" ))}}true{{else}}false{{end}}" title="{{.P.Status}}: {{clip 200 .P.Body}}"><time>{{.G.Clock
         .P.ScheduledAt}}</time><span class="icons">{{range .P.Targets}}{{template "pi" dict "ID" .Account.Platform
         "Class" ""}}{{end}}</span><span class="t ellipsis">{{clip 60 .P.Body}}</span></a>{{end}}
@@ -23,16 +23,15 @@
 {{if $d.Week}}<div class="cal week" data-base="/o/{{.Org.Slug}}">
     <div class="dow"></div>{{range $d.Days}}<div class="dow {{if .Today}}today{{end}}">{{.Label}} {{.Num}}</div>{{end}}
     {{range $h := $d.Hours}}<div class="hour">{{printf "%02d" $h}}:00</div>{{range $d.Days}}{{$day := .}}<div
-        class="cell" data-date="{{.Date}}" data-hour="{{printf " %02d" $h}}">{{if and ($.Can "editor") (not .Past)}}<a
-            class="add" href="{{$.U " /compose"}}?at={{.Date}}T{{printf "%02d" $h}}:00"
+        class="cell" data-date="{{.Date}}" data-hour="{{printf "%02d" $h}}">{{if and ($.Can "editor") (not .Past)}}<a
+            class="add" href="{{$.U "/compose"}}?at={{.Date}}T{{printf "%02d" $h}}:00"
             aria-label="New post on {{.Date}} at {{$h}}:00">{{template "i" "plus"}}</a>{{end}}{{range index .Hours
         $h}}{{template "ev" dict "G" $ "P" .}}{{end}}</div>{{end}}{{end}}
 </div>
 {{else}}<div class="cal" data-base="/o/{{.Org.Slug}}">{{range $i, $x := $d.Days}}{{if lt $i 7}}<div class="dow">
         {{.Label}}</div>{{end}}{{end}}
     {{range $d.Days}}<div class="cell {{if .Other}}other{{end}} {{if .Today}}today{{end}}" data-date="{{.Date}}">
-        <div class="d"><b>{{.Num}}</b>{{if and ($.Can "editor") (not .Past)}}<a class="add" href="{{$.U "
-                /compose"}}?at={{.Date}}T{{if .Today}}23:00{{else}}09:00{{end}}"
+        <div class="d"><b>{{.Num}}</b>{{if and ($.Can "editor") (not .Past)}}<a class="add" href="{{$.U "/compose"}}?at={{.Date}}T{{if .Today}}23:00{{else}}09:00{{end}}"
                 aria-label="New post on {{.Date}}">{{template "i" "plus"}}</a>{{end}}</div>{{range .Posts}}{{template
         "ev" dict "G" $ "P" .}}{{end}}
     </div>{{end}}</div>{{end}}

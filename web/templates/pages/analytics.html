@@ -78,7 +78,7 @@
                 <th class="num">Shares</th>
                 <th class="num">Views</th>
             </tr>{{range $d.Top}}<tr>
-                <td><a href="{{$.U " /posts"}}/{{.PostID}}">{{with clip 80 .Text}}{{.}}{{else}}No text{{end}}</a>
+                <td><a href="{{$.U "/posts"}}/{{.PostID}}">{{with clip 80 .Text}}{{.}}{{else}}No text{{end}}</a>
                     <div class="small muted">{{$.Time .PublishedAt}}</div>
                 </td>
                 <td>{{template "accsm" .Account}}</td>

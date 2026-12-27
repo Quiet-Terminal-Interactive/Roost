@@ -6,12 +6,10 @@
             ({{ago $p.ScheduledAt}}){{else}}Not scheduled{{end}}{{with $p.Recur}} · repeats {{.}}{{end}}{{with
             $p.Author}} · by {{.}}{{end}}{{if ne $p.Source "web"}} · from {{$p.Source}}{{end}}</p>
     </div>
-    {{if .Can "editor"}}<div class="actions">{{if $edit}}<a class="btn primary" href="{{.U "
-            /compose"}}?id={{$p.ID}}">Edit</a>{{end}}{{if or (eq $p.Status "failed") (eq $p.Status "partial")}}<form
-            method="post" action="{{.U " /posts"}}/{{$p.ID}}/retry">{{template "csrf" .}}<button
-                class="btn primary">Retry failed channels</button></form>{{end}}<a class="btn" href="{{.U "
-            /compose"}}?copy={{$p.ID}}">Duplicate</a>
-        {{if ne $p.Status "publishing"}}<form method="post" action="{{.U " /posts"}}/{{$p.ID}}/delete"
+    {{if .Can "editor"}}<div class="actions">{{if $edit}}<a class="btn primary" href="{{.U "/compose"}}?id={{$p.ID}}">Edit</a>{{end}}{{if or (eq $p.Status "failed") (eq $p.Status "partial")}}<form
+            method="post" action="{{.U "/posts"}}/{{$p.ID}}/retry">{{template "csrf" .}}<button
+                class="btn primary">Retry failed channels</button></form>{{end}}<a class="btn" href="{{.U "/compose"}}?copy={{$p.ID}}">Duplicate</a>
+        {{if ne $p.Status "publishing"}}<form method="post" action="{{.U "/posts"}}/{{$p.ID}}/delete"
             data-confirm="Delete this post here? Anything already published stays on the platforms.">{{template "csrf"
             .}}<button class="btn danger">Delete</button></form>{{end}}</div>{{end}}
 </div>

@@ -8,9 +8,9 @@
   <meta name="csrf" content="{{.CSRF}}">
   <meta name="description"
     content="Schedule posts to every social network from one calendar. Open source and self-hostable.">
-  <link rel="icon" href="{{asset " static/icon.svg"}}" type="image/svg+xml">
-  <link rel="stylesheet" href="{{asset " static/app.css"}}">
-  <script src="{{asset " static/theme.js"}}"></script>
+  <link rel="icon" href="{{asset "static/icon.svg"}}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{asset "static/app.css"}}">
+  <script src="{{asset "static/theme.js"}}"></script>
 </head>
 
 <body>
@@ -58,7 +58,7 @@
   <footer><span>{{.App.Cfg.Name}}</span>{{with .App.Cfg.Source}}<a href="{{.}}">Source code</a>{{end}}{{with
     .App.Cfg.Docs}}<a href="{{.}}">Documentation</a>{{end}}{{with .App.Cfg.Terms}}<a href="{{.}}">Terms</a>{{end}}{{with
     .App.Cfg.Privacy}}<a href="{{.}}">Privacy</a>{{end}}<span class="right">{{.Version}}</span></footer>
-  <script src="{{asset " static/app.js"}}"></script>
+  <script src="{{asset "static/app.js"}}"></script>
   {{block "scripts" .}}{{end}}
 </body>
 

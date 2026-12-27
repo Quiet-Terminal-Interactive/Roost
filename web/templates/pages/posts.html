@@ -7,6 +7,6 @@
         aria-current="page" {{end}}>{{index . 1}}</a>{{end}}</nav>
 <section class="card">{{if $d.Posts}}{{template "posts" dict "G" . "Posts" $d.Posts}}{{else}}<div class="empty">
         <p>{{if $d.Q}}No posts match "{{$d.Q}}".{{else}}There are no {{$d.Tab}} posts.{{end}}</p>{{if .Can "editor"}}<a
-            class="btn" href="{{.U " /compose"}}">Create post</a>{{end}}
+            class="btn" href="{{.U "/compose"}}">Create post</a>{{end}}
     </div>{{end}}</section>
 {{template "pager" .}}{{end}}

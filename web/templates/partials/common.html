@@ -51,24 +51,24 @@
   {{- end}}
 </svg>{{end}}
 {{define "nav"}}
-<a class="sb-link {{if .On " /"}}active{{end}}" href="{{.U " /"}}">{{template "i" "home"}} Dashboard</a>
-<a class="sb-link {{if .On " /calendar"}}active{{end}}" data-key="g" href="{{.U " /calendar"}}">{{template "i" "cal"}}
+<a class="sb-link {{if .On "/"}}active{{end}}" href="{{.U "/"}}">{{template "i" "home"}} Dashboard</a>
+<a class="sb-link {{if .On "/calendar"}}active{{end}}" data-key="g" href="{{.U "/calendar"}}">{{template "i" "cal"}}
   Calendar</a>
-<a class="sb-link {{if .On " /posts"}}active{{end}}" href="{{.U " /posts"}}">{{template "i" "list"}} Posts</a>
-<a class="sb-link {{if .On " /media"}}active{{end}}" href="{{.U " /media"}}">{{template "i" "image"}} Media</a>
-<a class="sb-link {{if .On " /analytics"}}active{{end}}" href="{{.U " /analytics"}}">{{template "i" "chart"}}
+<a class="sb-link {{if .On "/posts"}}active{{end}}" href="{{.U "/posts"}}">{{template "i" "list"}} Posts</a>
+<a class="sb-link {{if .On "/media"}}active{{end}}" href="{{.U "/media"}}">{{template "i" "image"}} Media</a>
+<a class="sb-link {{if .On "/analytics"}}active{{end}}" href="{{.U "/analytics"}}">{{template "i" "chart"}}
   Analytics</a>
 <div class="sb-group">Accounts</div>
-<a class="sb-link {{if .On " /channels"}}active{{end}}" href="{{.U " /channels"}}">{{template "i" "link"}} Channels</a>
-<a class="sb-link {{if .On " /brand"}}active{{end}}" href="{{.U " /brand"}}">{{template "i" "user"}} Brand</a>
+<a class="sb-link {{if .On "/channels"}}active{{end}}" href="{{.U "/channels"}}">{{template "i" "link"}} Channels</a>
+<a class="sb-link {{if .On "/brand"}}active{{end}}" href="{{.U "/brand"}}">{{template "i" "user"}} Brand</a>
 <div class="sb-group">Automation</div>
-<a class="sb-link {{if .On " /queue"}}active{{end}}" href="{{.U " /queue"}}">{{template "i" "clock"}} Queue</a>
-<a class="sb-link {{if .On " /feeds"}}active{{end}}" href="{{.U " /feeds"}}">{{template "i" "rss"}} Feeds</a>
-{{if .Can "admin"}}<a class="sb-link {{if .On " /webhooks"}}active{{end}}" href="{{.U " /webhooks"}}">{{template "i"
+<a class="sb-link {{if .On "/queue"}}active{{end}}" href="{{.U "/queue"}}">{{template "i" "clock"}} Queue</a>
+<a class="sb-link {{if .On "/feeds"}}active{{end}}" href="{{.U "/feeds"}}">{{template "i" "rss"}} Feeds</a>
+{{if .Can "admin"}}<a class="sb-link {{if .On "/webhooks"}}active{{end}}" href="{{.U "/webhooks"}}">{{template "i"
   "hook"}} Webhooks</a>{{end}}
 <div class="sb-group">Organisation</div>
-<a class="sb-link {{if .On " /settings"}}active{{end}}" href="{{.U " /settings"}}">{{template "i" "gear"}} Settings</a>
-{{if .Can "admin"}}<a class="sb-link {{if .On " /billing"}}active{{end}}" href="{{.U " /billing"}}">{{template "i"
+<a class="sb-link {{if .On "/settings"}}active{{end}}" href="{{.U "/settings"}}">{{template "i" "gear"}} Settings</a>
+{{if .Can "admin"}}<a class="sb-link {{if .On "/billing"}}active{{end}}" href="{{.U "/billing"}}">{{template "i"
   "card"}} {{if .Billing}}Plan and usage{{else}}Usage{{end}}</a>{{end}}
 {{end}}
 {{define "pi"}}{{$p := platform .ID}}<span class="pi {{.Class}}" style="--c:{{css $p.Color}}" title="{{$p.Name}}"
@@ -80,7 +80,7 @@
 {{define "accsm"}}{{template "av" dict "Name" .Name "Avatar" .Avatar "Platform" .Platform "Class" "sm"}}{{end}}
 {{define "thumb"}}{{if .Thumb}}<img class="{{.Class}}" src="{{file .Thumb}}" alt="{{.Alt}}" loading="lazy">{{else}}<span
   class="{{.Class}}">{{template "i" "image"}}</span>{{end}}{{end}}
-{{define "posts"}}{{$g := .G}}{{range .Posts}}<a class="post-row" href="{{$g.U " /posts"}}/{{.ID}}">
+{{define "posts"}}{{$g := .G}}{{range .Posts}}<a class="post-row" href="{{$g.U "/posts"}}/{{.ID}}">
   {{with .Media}}{{with index . 0}}{{template "thumb" dict "Thumb" .Thumb "Alt" "" "Class" "thumb"}}{{end}}{{end}}
   <div class="grow">
     <div class="t">{{with clip 140 .Body}}{{.}}{{else}}<span class="muted">No text</span>{{end}}</div>
