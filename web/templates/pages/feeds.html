@@ -1,0 +1,44 @@
+{{define "content"}}<div class="page-head">
+    <div>
+        <h1>Feeds</h1>
+        <p>Turn new items in an RSS or Atom feed into posts. Feeds are checked every 15 minutes.</p>
+    </div>
+</div>
+<div class="split">
+    <section class="card">{{range .Data.Feeds}}<div class="chan {{if not .Enabled}}off{{end}}">
+            <div class="grow">
+                <div class="name">{{.Title}}</div>
+                <div class="small muted ellipsis">{{.URL}}</div>
+                <div class="small subtle">{{if eq .Mode "draft"}}Saves drafts{{else if eq .Mode "queue"}}Adds to the
+                    queue{{else}}Publishes straight away{{end}} · checked {{ago .CheckedAt}}</div>{{with .Error}}<div
+                    class="small" style="color:var(--danger)">{{.}}</div>{{end}}
+            </div><span class="icons">{{range .Accounts}}{{template "pi" dict "ID" .Platform "Class" ""}}{{end}}</span>
+            {{if $.Can "admin"}}<form method="post" action="{{$.U " /feeds"}}/{{.ID}}/toggle">{{template "csrf"
+                $}}<button class="btn sm">{{if .Enabled}}Pause{{else}}Resume{{end}}</button></form>
+            <form method="post" action="{{$.U " /feeds"}}/{{.ID}}/delete" data-confirm="Remove this feed?">{{template
+                "csrf" $}}<button class="btn sm danger">Remove</button></form>{{end}}
+        </div>{{else}}<div class="empty">
+            <p>No feeds yet. Add your blog, podcast or YouTube channel feed and new items are posted for you.</p>
+        </div>{{end}}</section>
+    {{if .Can "admin"}}<form method="post" class="card body">{{template "csrf" .}}<h2>Add a feed</h2>
+        <div class="field"><label for="u">Feed address</label><input id="u" name="url" type="url" placeholder="https://"
+                required></div>
+        <div class="field"><label for="tpl">Post text</label><textarea id="tpl" name="template">{title}
+
+{link}</textarea>
+            <p class="help">You can use <code>{title}</code>, <code>{link}</code> and <code>{summary}</code>.</p>
+        </div>
+        <div class="field"><label for="mode">New items</label><select id="mode" name="mode">
+                <option value="queue">Go in the queue</option>
+                <option value="draft">Are saved as drafts</option>
+                <option value="now">Are published straight away</option>
+            </select></div>
+        <div class="field">
+            <div class="label">Channels</div>
+            <div class="picks">{{range .Data.Accounts}}<label><input type="checkbox" name="channel"
+                        value="{{.ID}}">{{template "pi" dict "ID" .Platform "Class" ""}}{{clip 24 .Name}} <span
+                        class="muted">{{clip 20 .Handle}}</span></label>{{else}}<span class="muted">Connect a channel
+                    first</span>{{end}}</div>
+        </div><button class="btn primary">Add feed</button>
+    </form>{{end}}
+</div>{{end}}

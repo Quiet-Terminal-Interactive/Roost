@@ -1,0 +1,18 @@
+{{define "content"}}<div class="page-head">
+    <div>
+        <h1>Queue</h1>
+        <p>Weekly posting times. "Add to queue" puts a post in the next one that's free.{{with .Data.Next}} The next
+            free time is {{.}}.{{end}}</p>
+    </div>
+</div>
+{{if .Can "editor"}}<form method="post" class="card body row" style="margin-bottom:16px">{{template "csrf" .}}<div
+        class="picks">{{range .Data.Cols}}<label><input type="checkbox" name="day" value="{{.WD}}" {{if and (gt .WD 0)
+                (lt .WD 6)}}checked{{end}}> {{.Name}}</label>{{end}}</div><input type="time" name="time" value="09:00"
+        style="width:auto" aria-label="Time" required><button class="btn primary">Add time</button><span
+        class="muted small">{{.Org.Timezone}}</span></form>{{end}}
+<div class="cal" style="overflow-x:auto;grid-template-columns:repeat(7,minmax(104px,1fr))">{{range .Data.Cols}}<div
+        class="dow">{{.Name}}</div>{{end}}{{range .Data.Cols}}<div class="cell">{{range .Slots}}<div
+            class="ev scheduled"><time>{{hm .Minute}}</time>{{if $.Can "editor"}}<form method="post" action="{{$.U "
+                /queue"}}/{{.ID}}/delete" class="right">{{template "csrf" $}}<button class="btn plain sm icon"
+                    style="height:18px" aria-label="Remove {{hm .Minute}}">×</button></form>{{end}}</div>{{end}}</div>
+    {{end}}</div>{{end}}

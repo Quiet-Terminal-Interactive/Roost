@@ -1,0 +1,63 @@
+# Roost configuration. Every value here is the default, so you can delete anything you don't change. Most settings also have a ROOST_* env variable.
+
+name: Roost
+# The public address. OAuth callbacks and media links are built from it, and Instagram, Threads and a few others need it to be https and reachable.
+url: http://localhost:8090
+listen: ":8090"
+data: ./data
+
+# Encrypts stored social tokens. Left empty, one is generated in data/secret.key. Back it up: without it, every channel has to be reconnected.
+secret_key: ""
+
+registration: open # open, invite (needs an organisation invite) or closed
+trust_proxy: false # set true behind a reverse proxy that sets X-Forwarded-For
+allow_private_networks: false # let webhooks, feeds and instances use LAN addresses
+max_upload_mb: 1024
+max_free_orgs: 10 # free organisations one person can own when billing is on
+
+terms_url: ""
+privacy_url: ""
+source_url: https://github.com/kohanmathers/roost
+docs_url: https://roost.qtidocs.dev # empty hides the documentation links
+
+# Without SMTP, invites and password resets are links you copy by hand, and email addresses are not verified.
+smtp:
+  host: ""
+  port: 587
+  user: ""
+  password: ""
+  from: ""
+
+# Off: no plans, no limits, no upgrade prompts. On: the plans below apply.
+billing:
+  enabled: false
+  stripe_secret_key: ""
+  stripe_webhook_secret: ""
+  stripe_price_monthly: ""
+  stripe_price_yearly: ""
+  managed_payments: false # true: Stripe is the merchant of record and handles tax
+  label_monthly: $5
+  label_yearly: $50
+
+# Scheduled posts are never limited. -1 means unlimited. X has its own number because X charges this server for each API post. Organisations that connect X with their own developer app pay X themselves and have no limit.
+plans:
+  free:
+    channels: 30
+    members: 10
+    storage_mb: 10240
+    webhooks: 20
+    feeds: 20
+    x_posts_per_month: 10
+  pro:
+    channels: -1
+    members: -1
+    storage_mb: 256000
+    webhooks: -1
+    feeds: -1
+    x_posts_per_month: 100
+
+# Developer app credentials. You can enter these under Administration instead.
+# platforms:
+#   x: { client_id: "", client_secret: "" }
+#   linkedin: { client_id: "", client_secret: "", version: "202611" }
+platforms: {}

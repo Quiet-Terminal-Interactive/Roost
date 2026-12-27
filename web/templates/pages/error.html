@@ -1,0 +1,5 @@
+{{define "content"}}<div class="empty" style="padding-top:12vh">
+    <h1>{{.Data.Message}}</h1>
+    <p>{{if eq .Data.Status 404}}The page may have moved, or you may not have access to it.{{end}}</p><a class="btn"
+        href="/">Go to the start page</a>
+</div>{{end}}

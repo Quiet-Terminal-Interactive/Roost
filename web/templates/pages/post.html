@@ -1,0 +1,48 @@
+{{define "content"}}{{$p := .Data}}{{$edit := or (eq $p.Status "draft") (eq $p.Status "scheduled")}}
+<div class="page-head">
+    <div>
+        <h1>Post <span class="loz {{$p.Status}}">{{$p.Status}}</span></h1>
+        <p>{{if $p.PublishedAt}}Finished {{.Time $p.PublishedAt}}{{else if $p.ScheduledAt}}{{.Time $p.ScheduledAt}}
+            ({{ago $p.ScheduledAt}}){{else}}Not scheduled{{end}}{{with $p.Recur}} · repeats {{.}}{{end}}{{with
+            $p.Author}} · by {{.}}{{end}}{{if ne $p.Source "web"}} · from {{$p.Source}}{{end}}</p>
+    </div>
+    {{if .Can "editor"}}<div class="actions">{{if $edit}}<a class="btn primary" href="{{.U "
+            /compose"}}?id={{$p.ID}}">Edit</a>{{end}}{{if or (eq $p.Status "failed") (eq $p.Status "partial")}}<form
+            method="post" action="{{.U " /posts"}}/{{$p.ID}}/retry">{{template "csrf" .}}<button
+                class="btn primary">Retry failed channels</button></form>{{end}}<a class="btn" href="{{.U "
+            /compose"}}?copy={{$p.ID}}">Duplicate</a>
+        {{if ne $p.Status "publishing"}}<form method="post" action="{{.U " /posts"}}/{{$p.ID}}/delete"
+            data-confirm="Delete this post here? Anything already published stays on the platforms.">{{template "csrf"
+            .}}<button class="btn danger">Delete</button></form>{{end}}</div>{{end}}
+</div>
+<div class="split">
+    <div class="stack">
+        <section class="card body">
+            <div class="pre">{{with $p.Body}}{{.}}{{else}}<span class="muted">No text</span>{{end}}</div>{{if $p.Media}}
+            <div class="lib" style="margin-top:16px">{{range $p.Media}}<a class="item" href="{{file .Key}}"
+                    target="_blank" rel="noopener">{{template "thumb" dict "Thumb" .Thumb "Alt" .Alt "Class"
+                    "img"}}</a>{{end}}</div>{{end}}
+        </section>
+        <section class="card">
+            <header>
+                <h2>Channels</h2>
+            </header>{{range $p.Targets}}<div class="chan">{{template "acc" .Account}}<div class="grow">
+                    <div class="name">{{.Account.Name}}</div>
+                    <div class="small muted">{{(platform .Account.Platform).Name}}{{if .PublishedAt}} · {{$.Time
+                        .PublishedAt}}{{end}}</div>{{with .Error}}<div class="small" style="color:var(--danger)">{{.}}
+                    </div>{{end}}{{with .Body}}<div class="small subtle pre" style="margin-top:4px">{{.}}</div>{{end}}
+                </div>
+                {{if eq .Status "published"}}<span class="small muted nowrap">{{num .Likes}} likes · {{num .Comments}}
+                    comments · {{num .Shares}} shares{{if .Views}} · {{num .Views}} views{{end}}</span>{{end}}<span
+                    class="loz {{.Status}}">{{.Status}}</span>{{with .URL}}<a class="btn sm" href="{{.}}"
+                    target="_blank" rel="noopener">Open</a>{{end}}</div>{{else}}<div class="empty">
+                <p>No channels picked yet.</p>
+            </div>{{end}}
+        </section>
+    </div>
+    <aside class="card body small muted">
+        <div>Created {{.Time $p.CreatedAt}}</div>
+        <div>Post ID <code>{{$p.ID}}</code></div>{{if eq $p.Status "publishing"}}<p style="margin:8px 0 0">Videos can
+            take a few minutes. <a href="">Refresh</a> to see progress.</p>{{end}}
+    </aside>
+</div>{{end}}

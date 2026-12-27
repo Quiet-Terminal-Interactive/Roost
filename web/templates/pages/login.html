@@ -1,0 +1,14 @@
+{{define "content"}}<div class="auth">
+    <div class="card">
+        <h1>Log in</h1>{{with .Data.Error}}<div class="flash error" role="alert">{{.}}</div>{{end}}
+        <form method="post" action="/login"><input type="hidden" name="next" value="{{.Data.Next}}">
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email"
+                    value="{{.Data.Email}}" autocomplete="username" required autofocus></div>
+            <div class="field"><label for="password">Password</label><input id="password" name="password"
+                    type="password" autocomplete="current-password" required></div>
+            <button class="btn primary block">Log in</button>
+        </form>
+        <p class="small" style="text-align:center;margin:16px 0 0"><a href="/forgot">Forgot password?</a>{{if ne
+            .App.Cfg.Registration "closed"}} · <a href="/register?next={{.Data.Next}}">Create an account</a>{{end}}</p>
+    </div>
+</div>{{end}}

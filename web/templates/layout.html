@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{with .Title}}{{.}} - {{end}}{{.App.Cfg.Name}}</title>
+  <meta name="csrf" content="{{.CSRF}}">
+  <meta name="description"
+    content="Schedule posts to every social network from one calendar. Open source and self-hostable.">
+  <link rel="icon" href="{{asset " static/icon.svg"}}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{asset " static/app.css"}}">
+  <script src="{{asset " static/theme.js"}}"></script>
+</head>
+
+<body>
+  <header class="topbar">
+    {{if .Org}}<details class="menu only-small">
+      <summary aria-label="Menu">{{template "i" "menu"}}</summary>
+      <nav class="menu-list">{{template "nav" .}}</nav>
+    </details>{{end}}
+    <a class="brand" href="/">{{template "logo"}}<span>{{.App.Cfg.Name}}</span></a>
+    {{if .User}}
+    <details class="menu">
+      <summary>{{if .Org}}{{clip 24 .Org.Name}}{{else}}Organisations{{end}} {{template "i" "chev"}}</summary>
+      <div class="menu-list">{{range .Orgs}}<a href="/o/{{.Slug}}/">{{.Name}}{{if and $.Billing (eq .Plan "pro")}} <span
+            class="loz blue">Pro</span>{{end}}</a>{{end}}
+        {{if .Orgs}}<div class="sep"></div>{{end}}<a href="/orgs/new">New organisation</a></div>
+    </details>
+    <span class="right"></span>
+    {{if .Can "editor"}}<a class="btn primary" data-key="c" title="Create post (C)" href="{{.U "
+      /compose"}}">Create</a>{{end}}
+    <details class="menu round end">
+      <summary aria-label="Your account">{{template "av" dict "Name" .User.Name "Class" "sm"}}</summary>
+      <div class="menu-list">
+        <div class="who"><b>{{.User.Name}}</b>
+          <div class="small muted">{{.User.Email}}</div>
+        </div>
+        <div class="sep"></div>
+        <a href="/account">Account settings</a>{{if .User.IsAdmin}}<a href="/admin">Administration</a>{{end}}{{with
+        .App.Cfg.Docs}}<a href="{{.}}" target="_blank" rel="noopener">Documentation</a>{{end}}
+        <button type="button" data-theme-toggle>Theme: light / dark / auto</button>
+        <div class="sep"></div>
+        <form method="post" action="/logout">{{template "csrf" .}}<button>Log out</button></form>
+      </div>
+    </details>
+    {{else}}<span class="right"></span><a class="btn plain" href="/login">Log in</a>{{if eq .App.Cfg.Registration
+    "open"}}<a class="btn primary" href="/register">Sign up</a>{{end}}{{end}}
+  </header>
+  <div class="app-body">
+    {{if .Org}}<nav class="sidebar" aria-label="Main">{{template "nav" .}}</nav>{{end}}
+    <main>
+      {{if .Flash}}<div class="flash {{.FlashKind}}" role="status">{{.Flash}}</div>{{end}}
+      {{if .User}}{{if not .User.Verified}}<div class="flash warn">Confirm your email address to connect channels and
+        publish.&nbsp;<a href="/account">Resend the link</a></div>{{end}}{{end}}
+      {{template "content" .}}
+    </main>
+  </div>
+  <footer><span>{{.App.Cfg.Name}}</span>{{with .App.Cfg.Source}}<a href="{{.}}">Source code</a>{{end}}{{with
+    .App.Cfg.Docs}}<a href="{{.}}">Documentation</a>{{end}}{{with .App.Cfg.Terms}}<a href="{{.}}">Terms</a>{{end}}{{with
+    .App.Cfg.Privacy}}<a href="{{.}}">Privacy</a>{{end}}<span class="right">{{.Version}}</span></footer>
+  <script src="{{asset " static/app.js"}}"></script>
+  {{block "scripts" .}}{{end}}
+</body>
+
+</html>

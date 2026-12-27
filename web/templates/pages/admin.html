@@ -1,0 +1,101 @@
+{{define "content"}}{{$d := .Data}}<div class="page-head">
+    <h1>Administration</h1>
+    <form class="actions"><input type="search" name="q" value="{{$d.Q}}" placeholder="Find users and organisations"
+            aria-label="Find users and organisations"></form>
+</div>
+{{with $d.Reset}}<div class="flash ok"><span>Send this password reset link to the user. It works for 24 hours and is
+        shown once.<br><code>{{.}}</code> <button type="button" class="btn sm" data-copy="{{.}}">Copy</button></span>
+</div>{{end}}
+<div class="tiles">{{range $k, $v := $d.N}}<div class="tile"><b>{{if eq $k "Media stored"}}{{human $v}}{{else}}{{num
+            $v}}{{end}}</b><span>{{$k}}</span></div>{{end}}</div>
+<div class="stack">
+    <section class="card" id="platforms">
+        <header>
+            <h2>Developer apps</h2>
+        </header>
+        <div class="body subtle" style="padding-bottom:0">These platforms only let registered apps in. Register one app
+            for this server and everyone on it can connect. The other platforms need nothing.</div>
+        {{range $d.Platforms}}<details class="chan" id="p-{{.ID}}" style="display:block">
+            <summary class="row" style="cursor:pointer;list-style:none">{{template "pi" dict "ID" .ID "Class"
+                ""}}<b>{{.Name}}</b><span class="right loz {{if .Ready}}ok{{end}}">{{if .Ready}}Ready{{else}}Not set
+                    up{{end}}</span></summary>
+            <div style="margin-top:12px;max-width:640px">
+                <p>{{.AppHelp}} <a href="{{.AppURL}}" target="_blank" rel="noopener">Open the developer site</a></p>
+                <p>Callback URL: <code>{{.Callback}}</code> <button type="button" class="btn sm"
+                        data-copy="{{.Callback}}">Copy</button></p>
+                {{if .FromFile}}<p class="muted">Set in config.yml or the environment.</p>{{else}}<form method="post"
+                    action="/admin/platforms/{{.ID}}">{{template "csrf" $}}<div class="opts">
+                        <div class="field"><label>Client ID<input name="client_id" type="text" value="{{.App.ClientID}}"
+                                    autocomplete="off"></label></div>
+                        <div class="field"><label>Client secret<input name="client_secret" type="password"
+                                    autocomplete="off" placeholder="{{if .App.ClientSecret}}Saved{{end}}"></label></div>
+                        <div class="field"><label>Scopes<input name="scopes" type="text" value="{{.App.Scopes}}"
+                                    placeholder="Default"></label></div>{{if or (eq .ID "linkedin") (eq .ID "facebook")
+                        (eq .ID "instagram")}}<div class="field"><label>API version<input name="version" type="text"
+                                    value="{{.App.Version}}" placeholder="Default"></label></div>{{end}}
+                    </div>{{if eq .ID "x"}}<label class="check"><input type="checkbox" name="metrics" value="1" {{if
+                            .App.Metrics}}{{if deref .App.Metrics}}checked{{end}}{{end}}> Fetch analytics from X (X
+                        bills for each read)</label>{{end}}<button class="btn primary">Save</button></form>{{end}}
+            </div>
+        </details>{{end}}
+    </section>
+    <section class="card">
+        <header>
+            <h2>Users</h2>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>User</th>
+                    <th>Joined</th>
+                    <th></th>
+                    <th></th>
+                </tr>{{range $d.Users}}<tr>
+                    <td>{{.Name}}<div class="small muted">{{.Email}}</div>
+                    </td>
+                    <td class="nowrap">{{ago .CreatedAt}}</td>
+                    <td>{{if .IsAdmin}}<span class="loz blue">Admin</span> {{end}}{{if .Suspended}}<span
+                            class="loz failed">Suspended</span> {{end}}{{if not .Verified}}<span
+                            class="loz warn">Unconfirmed</span>{{end}}</td>
+                    <td>{{if ne .ID $.User.ID}}<div class="row" style="justify-content:flex-end">{{if not .Verified}}
+                            <form method="post" action="/admin/users/{{.ID}}/verify">{{template "csrf" $}}<button
+                                    class="btn sm">Confirm</button></form>{{end}}<form method="post"
+                                action="/admin/users/{{.ID}}/reset">{{template "csrf" $}}<button class="btn sm">Reset
+                                    link</button></form>
+                            <form method="post" action="/admin/users/{{.ID}}/admin"
+                                data-confirm="Change whether {{.Name}} can administer this server?">{{template "csrf"
+                                $}}<button class="btn sm">{{if .IsAdmin}}Remove admin{{else}}Make admin{{end}}</button>
+                            </form>
+                            <form method="post" action="/admin/users/{{.ID}}/suspend"
+                                data-confirm="{{if .Suspended}}Let {{.Name}} back in?{{else}}Suspend {{.Name}}?{{end}}">
+                                {{template "csrf" $}}<button class="btn sm danger">{{if
+                                    .Suspended}}Unsuspend{{else}}Suspend{{end}}</button></form>
+                        </div>{{end}}</td>
+                </tr>{{end}}
+            </table>
+        </div>
+    </section>
+    <section class="card">
+        <header>
+            <h2>Organisations</h2>
+        </header>
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>Organisation</th>
+                    <th>Created</th>
+                    <th></th>
+                    <th></th>
+                </tr>{{range $d.Orgs}}<tr>
+                    <td>{{.Name}}<div class="small muted">{{.Slug}}</div>
+                    </td>
+                    <td class="nowrap">{{ago .CreatedAt}}</td>
+                    <td>{{if eq .Plan "pro"}}<span class="loz blue">Pro{{if .Comped}}, given{{end}}</span>{{end}}</td>
+                    <td>{{if $.Billing}}<form method="post" action="/admin/orgs/{{.ID}}/plan" style="text-align:right">
+                            {{template "csrf" $}}<button class="btn sm">{{if .Comped}}Take back Pro{{else}}Give Pro for
+                                free{{end}}</button></form>{{end}}</td>
+                </tr>{{end}}
+            </table>
+        </div>
+    </section>
+</div>{{end}}

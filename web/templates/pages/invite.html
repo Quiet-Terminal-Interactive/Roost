@@ -1,0 +1,11 @@
+{{define "content"}}<div class="auth">
+    <div class="card">
+        <h1>Join {{.Data.To.Name}}</h1>
+        <p>You've been invited as {{if eq .Data.Invite.Role "viewer"}}a viewer{{else}}an {{.Data.Invite.Role}}{{end}}.
+        </p>
+        {{if .User}}<form method="post">{{template "csrf" .}}<button class="btn primary block">Join as
+                {{.User.Email}}</button></form>
+        {{else}}<a class="btn primary block" href="/register?next=/invite/{{.Data.Token}}">Create an account</a>
+        <p></p><a class="btn block" href="/login?next=/invite/{{.Data.Token}}">Log in</a>{{end}}
+    </div>
+</div>{{end}}

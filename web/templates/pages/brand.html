@@ -1,0 +1,101 @@
+{{define "parts"}}{{range $i, $p := .}}{{if $i}}, {{end}}{{if eq $p "avatar"}}picture{{else}}{{$p}}{{end}}{{end}}{{end}}
+{{define "content"}}{{$d := .Data}}{{$b := $d.Brand}}<div class="page-head">
+    <div>
+        <h1>Brand</h1>
+        <p>Set your public profile once, then apply it to your channels. Text is shortened and images are cropped to fit
+            each platform.</p>
+    </div>
+</div>
+<div class="split" style="margin-bottom:28px">
+    <form id="brand" class="card body" method="post" data-base="/o/{{.Org.Slug}}">{{template "csrf" .}}
+        <div class="field"><label for="b-name">Name</label><input id="b-name" name="name" type="text"
+                value="{{$b.Name}}" maxlength="100"></div>
+        <div class="field"><label for="b-bio">Bio</label><textarea id="b-bio" name="bio"
+                maxlength="1000">{{$b.Bio}}</textarea>
+            <p class="help row"><span><span id="bio-count">0</span> characters. Most platforms allow 150 to 160.</span>
+            </p>
+        </div>
+        <div class="field"><label for="b-web">Website</label><input id="b-web" name="website" type="url"
+                value="{{$b.Website}}" placeholder="https://"></div>
+        <input type="hidden" name="avatar" value="{{with $d.Avatar}}{{.ID}}{{end}}"><input type="hidden" name="banner"
+            value="{{with $d.Banner}}{{.ID}}{{end}}">
+        {{if .Can "admin"}}<div class="field row"><button type="button" class="btn" data-pick="avatar">Choose
+                picture</button><button type="button" class="btn plain" data-unpick="avatar">Clear</button><button
+                type="button" class="btn" data-pick="banner">Choose banner</button><button type="button"
+                class="btn plain" data-unpick="banner">Clear</button></div><button class="btn primary">Save
+            brand</button>{{end}}
+    </form>
+    <div>
+        <div class="brand-prev">
+            <div class="banner" id="pv-banner" {{with $d.Banner}}style="background-image:url('{{file .Thumb}}')"
+                {{end}}></div>
+            <div class="who">
+                <div class="pic" id="pv-avatar" {{with $d.Avatar}}style="background-image:url('{{file .Thumb}}')"
+                    {{end}}></div>
+                <h2 id="pv-name" style="margin:8px 0 4px"></h2>
+                <div id="pv-bio" class="pre"></div><a id="pv-site" class="small"></a>
+            </div>
+        </div>
+    </div>
+</div>
+{{if not $d.Rows}}<div class="empty card">
+    <p>Connect some channels and they'll be listed here.</p>
+</div>{{else}}
+<section class="card">
+    <header>
+        <h2>Apply to channels</h2>{{if .Can "admin"}}<span class="picks right"><label><input type="checkbox" name="part"
+                    value="name" checked> Name</label><label><input type="checkbox" name="part" value="bio" checked>
+                Bio</label><label><input type="checkbox" name="part" value="website" checked>
+                Website</label><label><input type="checkbox" name="part" value="avatar" checked>
+                Picture</label><label><input type="checkbox" name="part" value="banner" checked>
+                Banner</label></span><button type="button" class="btn primary" id="apply" {{if not
+            $b.UpdatedAt}}disabled{{end}}>{{if $b.UpdatedAt}}Apply to selected{{else}}Save the brand
+            first{{end}}</button>{{end}}
+    </header>
+    {{range $d.Rows}}{{$r := .}}<div class="chan" {{if and .Auto ($.Can "admin" )}}data-sync="{{.Account.ID}}" {{end}}
+        style="align-items:flex-start">{{if and .Auto ($.Can "admin")}}<input type="checkbox" checked
+            aria-label="Apply to {{.Account.Name}}" style="margin-top:8px">{{else}}<span
+            style="width:16px"></span>{{end}}{{template "acc" .Account}}
+        <div class="grow">
+            <div class="name">{{.Account.Name}} <span class="muted small" style="font-weight:400">{{.Info.Name}}</span>
+            </div>
+            {{if .Auto}}<div class="small subtle">Updates automatically: {{template "parts" .Auto}}</div>{{end}}
+            {{if .Manual}}<details class="small">
+                <summary style="cursor:pointer">{{if .Auto}}Change by hand: {{template "parts"
+                    .Manual}}{{else}}{{.Info.Name}} has no way for apps to edit profiles. Show the steps{{end}}
+                </summary>
+                <ol style="padding-left:18px;margin:8px 0">
+                    {{range .Manual}}{{if eq . "name"}}<li>Set the name to <b>{{$r.Name}}</b> <button type="button"
+                            class="btn sm" data-copy="{{$r.Name}}">Copy</button></li>{{else if eq . "bio"}}<li>Paste
+                        this bio: <span class="pre">{{$r.Bio}}</span> <button type="button" class="btn sm"
+                            data-copy="{{$r.Bio}}">Copy</button></li>{{else if eq . "website"}}<li>Set the website to
+                        <b>{{$b.Website}}</b> <button type="button" class="btn sm"
+                            data-copy="{{$b.Website}}">Copy</button></li>{{else if eq . "avatar"}}<li><a href="{{$.U "
+                            /brand"}}/{{$r.Account.ID}}/avatar">Download the picture</a> ({{index $r.Info.Profile.Avatar
+                        0}}×{{index $r.Info.Profile.Avatar 1}}) and upload it</li>{{else}}<li><a href="{{$.U "
+                            /brand"}}/{{$r.Account.ID}}/banner">Download the banner</a> ({{index $r.Info.Profile.Banner
+                        0}}×{{index $r.Info.Profile.Banner 1}}) and upload it</li>{{end}}{{end}}</ol>
+                <div class="row">{{with .EditURL}}<a class="btn sm" href="{{.}}" target="_blank" rel="noopener">Open
+                        {{$r.Info.Name}} settings</a>{{end}}{{if and (not .Auto) ($.Can "admin")}}<form method="post"
+                        action="{{$.U " /brand"}}/{{.Account.ID}}/done">{{template "csrf" $}}<button class="btn sm">Mark
+                            as done</button></form>{{end}}</div>
+            </details>{{end}}
+            {{if $.Can "admin"}}<details class="small">
+                <summary style="cursor:pointer" class="muted">Use a different name or bio here</summary>
+                <form method="post" action="{{$.U " /brand"}}/{{.Account.ID}}/override"
+                    style="margin-top:8px;max-width:480px">{{template "csrf" $}}<div class="field"><label
+                            for="on-{{.Account.ID}}">Name</label><input id="on-{{.Account.ID}}" name="name" type="text"
+                            value="{{.Profile.Name}}" placeholder="{{$b.Name}}"></div>{{if .Info.Profile.BioMax}}<div
+                        class="field"><label for="ob-{{.Account.ID}}">Bio (up to {{.Info.Profile.BioMax}}
+                            characters)</label><textarea id="ob-{{.Account.ID}}" name="bio"
+                            placeholder="{{$b.Bio}}">{{.Profile.Bio}}</textarea></div>{{end}}<button
+                        class="btn sm">Save</button></form>
+            </details>{{end}}
+            <div class="why small" style="color:var(--danger)">{{.Profile.Error}}</div>
+        </div>
+        {{if eq .Profile.Status "ok"}}<span class="result loz ok" title="{{$.Time .Profile.SyncedAt}}">Updated {{ago
+            .Profile.SyncedAt}}</span>{{else if eq .Profile.Status "failed"}}<span
+            class="result loz failed">Failed</span>{{else if eq .Profile.Status "manual"}}<span
+            class="result loz ok">Done {{ago .Profile.SyncedAt}}</span>{{else}}<span class="result"></span>{{end}}
+    </div>{{end}}
+</section>{{end}}{{end}}

@@ -1,0 +1,128 @@
+{{define "content"}}
+<section class="hero">
+    <div>
+        <h1>Every social channel, one calendar.</h1>
+        <p>Write a post once, adjust it for each network, and have it go out on time. When it's live, tell Discord,
+            Slack or your own code about it.</p>
+        <div class="row"><a class="btn primary big" href="/register">Create an account</a>{{with .App.Cfg.Source}}<a
+                class="btn big" href="{{.}}">Host it yourself</a>{{end}}</div>
+    </div>
+    <div class="cal mini" aria-hidden="true">
+        <div class="dow">Mon</div>
+        <div class="dow">Tue</div>
+        <div class="dow">Wed</div>
+        <div class="dow">Thu</div>
+        <div class="dow">Fri</div>
+        <div class="dow">Sat</div>
+        <div class="dow">Sun</div>
+        <div class="cell">
+            <div class="d"><b>1</b></div><span class="ev published">{{template "pi" dict "ID" "x" "Class" ""}}{{template
+                "pi" dict "ID" "bluesky" "Class" ""}}<time>09:00</time></span>
+        </div>
+        <div class="cell">
+            <div class="d"><b>2</b></div>
+        </div>
+        <div class="cell">
+            <div class="d"><b>3</b></div><span class="ev published">{{template "pi" dict "ID" "instagram" "Class"
+                ""}}<time>12:30</time></span>
+        </div>
+        <div class="cell today">
+            <div class="d"><b>4</b></div><span class="ev publishing">{{template "pi" dict "ID" "linkedin" "Class"
+                ""}}<time>17:00</time></span>
+        </div>
+        <div class="cell">
+            <div class="d"><b>5</b></div><span class="ev scheduled">{{template "pi" dict "ID" "youtube" "Class"
+                ""}}<time>18:00</time></span>
+        </div>
+        <div class="cell">
+            <div class="d"><b>6</b></div>
+        </div>
+        <div class="cell">
+            <div class="d"><b>7</b></div>
+        </div>
+        <div class="cell">
+            <div class="d"><b>8</b></div><span class="ev scheduled">{{template "pi" dict "ID" "mastodon" "Class"
+                ""}}{{template "pi" dict "ID" "threads" "Class" ""}}<time>09:00</time></span>
+        </div>
+        <div class="cell">
+            <div class="d"><b>9</b></div><span class="ev scheduled">{{template "pi" dict "ID" "tiktok" "Class"
+                ""}}<time>19:00</time></span>
+        </div>
+        <div class="cell">
+            <div class="d"><b>10</b></div>
+        </div>
+        <div class="cell">
+            <div class="d"><b>11</b></div><span class="ev scheduled">{{template "pi" dict "ID" "reddit" "Class"
+                ""}}<time>12:30</time></span>
+        </div>
+        <div class="cell">
+            <div class="d"><b>12</b></div><span class="ev scheduled">{{template "pi" dict "ID" "discord" "Class"
+                ""}}<time>17:00</time></span>
+        </div>
+        <div class="cell">
+            <div class="d"><b>13</b></div>
+        </div>
+        <div class="cell">
+            <div class="d"><b>14</b></div>
+        </div>
+    </div>
+</section>
+<section class="section">
+    <h2>Where you can post</h2>
+    <div class="wall">{{range allplatforms}}<span>{{template "pi" dict "ID" .ID "Class" ""}}{{.Name}}</span>{{end}}
+    </div>
+</section>
+<section class="section">
+    <h2>What it does</h2>
+    <div class="grid g3">
+        <div class="card body">
+            <h3>Plan on a calendar</h3>
+            <p class="subtle">Drag posts between days, set weekly posting times and let the queue fill them, or repeat a
+                post on a schedule.</p>
+        </div>
+        <div class="card body">
+            <h3>Rebrand everywhere</h3>
+            <p class="subtle">Change your name, bio, picture and banner once. Channels that allow it update themselves
+                and the rest get a short checklist.</p>
+        </div>
+        <div class="card body">
+            <h3>Connect your tools</h3>
+            <p class="subtle">Webhooks fire after every post, RSS feeds become posts, and there is a REST API for
+                everything else.</p>
+        </div>
+        <div class="card body">
+            <h3>Work as a team</h3>
+            <p class="subtle">Make an organisation for each brand or client and give people owner, admin, editor or
+                viewer access.</p>
+        </div>
+        <div class="card body">
+            <h3>See what worked</h3>
+            <p class="subtle">Likes, comments, shares and views come back from the networks that share them.</p>
+        </div>
+        <div class="card body">
+            <h3>Keep your data</h3>
+            <p class="subtle">The whole thing is open source and runs from one file with no other services.</p>
+        </div>
+    </div>
+</section>
+{{if .Billing}}<section class="section" id="pricing">
+    <h2>Pricing</h2>
+    <div class="grid g2">
+        <div class="card plan">
+            <h3>Free</h3>
+            <div class="price">$0</div>
+            <ul>
+                <li>Scheduled posts <b>Unlimited</b></li>{{template "planrows" .Data.Plans.Free}}
+            </ul><a class="btn block" href="/register">Start free</a>
+        </div>
+        <div class="card plan main">
+            <h3>Pro</h3>
+            <div class="price">{{.App.Cfg.Billing.LabelMonthly}} <small>a month per organisation{{if
+                    .App.Cfg.Billing.PriceYearly}}, or {{.App.Cfg.Billing.LabelYearly}} a year{{end}}</small></div>
+            {{template "planlist" .Data.Plans.Pro}}<a class="btn primary block" href="/register">Create an account</a>
+        </div>
+    </div>
+    <p class="muted" style="margin-top:12px">Every feature is in both plans. Self-hosting has no limits and costs
+        nothing.</p>
+</section>{{end}}
+{{end}}

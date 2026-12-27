@@ -1,0 +1,63 @@
+{{define "content"}}{{$d := .Data}}<div class="page-head">
+    <h1>{{if $d.Editing}}Edit post{{else}}Create post{{end}}</h1>
+</div>
+<div id="composer" class="split" data-state="{{jsonattr $d.State}}">
+    <div class="stack">
+        <div>
+            <div class="label" style="margin-bottom:8px">Channels</div>{{if $d.Accounts}}<div id="chips" class="chips">
+            </div>{{else}}<div id="chips"></div>
+            <div class="flash">No channels yet.&nbsp;<a href="{{.U " /channels"}}">Connect one</a></div>{{end}}
+        </div>
+        <div class="editor"><label for="text" class="sr">Post text</label><textarea id="text"
+                placeholder="What do you want to say?" autofocus></textarea>
+            <div id="strip" class="strip"></div>
+            <div class="toolbar"><label class="btn sm" style="margin:0">Upload<input id="file" type="file" class="sr"
+                        multiple
+                        accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm"></label><button
+                    type="button" class="btn sm" id="library">Library</button><button type="button" class="btn sm"
+                    id="thread" title="Splits the text into replies on X, Bluesky, Mastodon and Threads">Split into
+                    thread</button>
+                <span id="count" class="count right small muted" aria-live="polite"></span>
+            </div>
+        </div>
+        <div id="custom-wrap" hidden>
+            <h2>Adjust per channel</h2>
+            <div id="custom"></div>
+        </div>
+    </div>
+    <div class="stack">
+        <section class="card body">
+            <h2>When</h2>
+            <label class="check"><input type="radio" name="action" value="queue" {{if
+                    $d.Next}}checked{{else}}disabled{{end}}> Add to queue</label>
+            <p class="help" style="margin:0 0 8px 24px">{{if $d.Next}}Next free time: {{$d.Next}}{{else}}<a href="{{.U "
+                    /queue"}}">Set posting times</a> to use the queue{{end}}</p>
+            <label class="check"><input type="radio" name="action" value="schedule" {{if not $d.Next}}checked{{end}}>
+                Pick a time</label>
+            <div id="at-field" style="margin:4px 0 8px 24px"><input type="datetime-local" id="at"
+                    aria-label="Date and time">
+                <p class="help">{{.Org.Timezone}}</p>
+            </div>
+            <label class="check"><input type="radio" name="action" value="now"> Publish now</label>
+            <div class="field" id="repeat-field" style="margin-top:12px"><label for="repeat">Repeat</label><select
+                    id="repeat">
+                    <option value="">Don't repeat</option>
+                    <option value="daily">Every day</option>
+                    <option value="weekdays">Every weekday</option>
+                    <option value="weekly">Every week</option>
+                    <option value="monthly">Every month</option>
+                </select></div>
+            <div id="xlimit" class="flash warn" role="status" hidden></div>
+            <div id="error" class="flash error" role="alert" hidden></div>
+            <div class="row"><button type="button" class="btn primary grow" id="save">Schedule</button><button
+                    type="button" class="btn" id="save-draft">Save draft</button></div>
+        </section>
+        <section>
+            <h2>Preview</h2>
+            <div id="previews"></div>
+        </section>
+    </div>
+</div>
+<div id="icons" hidden>{{range allplatforms}}{{template "pi" dict "ID" .ID "Class" ""}}{{end}}</div>{{end}}
+{{define "scripts"}}
+<script src="{{asset " static/composer.js"}}"></script>{{end}}

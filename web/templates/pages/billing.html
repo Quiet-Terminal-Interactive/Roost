@@ -1,0 +1,33 @@
+{{define "content"}}{{$d := .Data}}<div class="page-head">
+    <h1>{{if .Billing}}Plan and usage{{else}}Usage{{end}}</h1>
+</div>{{if $d.Unknown}}<div class="flash warn">We couldn't check your payment with Stripe just now. Refresh in a moment.
+</div>{{else if $d.Unpaid}}<div class="flash warn">That checkout isn't finished, so nothing has changed.</div>{{else if
+$d.Pending}}<div class="flash">Your payment is being confirmed. Refresh in a moment.</div>{{end}}
+{{$st := .Org.SubStatus}}{{if eq $st "past_due"}}<div class="flash warn">Your last payment failed. Update your card to
+    keep Pro.</div>{{else if eq $st "incomplete"}}<div class="flash warn">Your first payment didn't go through. Open
+    Manage subscription to finish it.</div>{{else if eq $st "unpaid"}}<div class="flash warn">Pro is off because a
+    payment failed. Open Manage subscription to pay.</div>{{else if eq $st "paused"}}<div class="flash warn">Your
+    subscription is paused.</div>{{end}}{{if $d.Ends}}<div class="flash">Your subscription is cancelled. It ends on
+    {{$d.Ends}}.</div>{{end}}
+<div class="grid g2">
+    <section class="card body">
+        <h2>Usage</h2>{{template "limits" $d.Usage}}{{if not .Billing}}<p class="muted small">This server has no plan
+            limits.</p>{{end}}
+    </section>
+    {{if .Billing}}<section class="card plan {{if ne .Org.Plan " pro"}}main{{end}}">{{if eq .Org.Plan "pro"}}<h3>You're
+            on Pro</h3>{{template "planlist" $d.Plans.Pro}}{{if and (.Can "owner") $d.Live}}<form method="post"
+            action="{{.U " /billing/portal"}}">{{template "csrf" .}}<button class="btn block">Manage subscription and
+                invoices</button></form>{{else if .Org.Comped}}<p class="muted">Pro was given to this organisation by
+            the server's administrator.</p>{{end}}
+        {{else}}<h3>Pro</h3>
+        <div class="price">{{.App.Cfg.Billing.LabelMonthly}} <small>a month</small></div>{{template "planlist"
+        $d.Plans.Pro}}{{if and (.Can "owner") $d.Live}}<form method="post" action="{{.U " /billing/portal"}}">{{template
+            "csrf" .}}<button class="btn primary block">Manage subscription</button></form>{{else if .Can "owner"}}<form
+            method="post" action="{{.U " /billing/checkout"}}" class="stack">{{template "csrf" .}}<input type="hidden"
+                name="request" value="{{$d.Request}}"><button class="btn primary block" name="every"
+                value="month">Upgrade for {{.App.Cfg.Billing.LabelMonthly}} a month</button>{{if
+            .App.Cfg.Billing.PriceYearly}}<button class="btn block" name="every" value="year">Or
+                {{.App.Cfg.Billing.LabelYearly}} a year</button>{{end}}</form>{{else}}<p class="muted">Ask an owner to
+            upgrade.</p>{{end}}{{end}}
+    </section>{{end}}
+</div>{{end}}

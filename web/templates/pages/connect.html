@@ -1,0 +1,41 @@
+{{define "content"}}{{$d := .Data}}{{$i := $d.Info}}<div class="narrow">
+    <div class="page-head">{{template "pi" dict "ID" $i.ID "Class" "lg"}}<h1>Connect {{$i.Name}}</h1>
+    </div>
+    {{if or $d.Shared $d.Own}}<form method="post" class="card body">{{template "csrf" .}}{{if $d.Own}}<p>Using your own
+            {{$i.Name}} app. {{$i.Name}} bills you directly, so there's no monthly limit here.</p>{{else if and $d.Bring
+        (ge $d.Limit 0)}}<p>Your plan includes <b>{{$d.Limit}} {{$i.Name}} posts a month</b>, and each part of a thread
+            counts as one. For no limit, use your own app below.</p>{{end}}{{with $i.Help}}<p class="subtle">{{.}}</p>
+        {{end}}
+        {{range $i.Fields}}<div class="field"><label for="f-{{.Name}}">{{.Label}}{{if not .Required}}
+                (optional){{end}}</label><input id="f-{{.Name}}" name="{{.Name}}" type="{{.Type}}" value="{{.Default}}"
+                autocomplete="off" {{if .Required}}required{{end}}>{{with .Help}}<p class="help">{{.}}</p>{{end}}</div>
+        {{end}}
+        {{if $i.OAuth}}<p class="subtle">You'll go to {{$i.Name}} to approve access, then come back here.{{if not
+            $i.Fields}} To add a different account, log in to it there first.{{end}}</p>{{end}}
+        <div class="row"><button class="btn primary">{{if $i.OAuth}}Continue to
+                {{$i.Name}}{{else}}Connect{{end}}</button><a class="btn plain" href="{{.U " /channels"}}">Cancel</a>
+        </div>
+    </form>{{end}}
+    {{if $d.Bring}}<details class="card" style="margin-top:20px" {{if or $d.Own (not $d.Shared)}}open{{end}}>
+        <summary style="padding:14px 16px;cursor:pointer"><b>Use your own {{$i.Name}} app</b></summary>
+        <form method="post" action="{{.U " /connect"}}/{{$i.ID}}/app" class="body">{{template "csrf" .}}
+            <ol>
+                <li>Create an app in the <a href="{{$i.AppURL}}" target="_blank" rel="noopener">{{$i.Name}} developer
+                        portal</a>, with OAuth 2.0, type "Web App", read and write.</li>
+                <li>Add this callback URL: <code>{{$d.Callback}}</code> <button type="button" class="btn sm"
+                        data-copy="{{$d.Callback}}">Copy</button></li>
+                <li>Paste its OAuth 2.0 client ID and secret here. {{$i.Name}} bills you for what you post.</li>
+            </ol>
+            <div class="opts">
+                <div class="field"><label for="cid">Client ID</label><input id="cid" name="client_id" type="text"
+                        value="{{$d.Own}}" autocomplete="off"></div>
+                <div class="field"><label for="sec">Client secret</label><input id="sec" name="client_secret"
+                        type="password" autocomplete="off" placeholder="{{if $d.Own}}Saved{{end}}"></div>
+            </div>
+            <label class="check"><input type="checkbox" name="metrics" value="1" {{if $d.Metrics}}checked{{end}}> Fetch
+                analytics ({{$i.Name}} bills you for each read)</label>
+            <div class="row"><button class="btn {{if not $d.Own}}primary{{end}}">Save app</button>{{if $d.Own}}<button
+                    class="btn danger" name="remove" value="1">Remove app</button>{{end}}</div>
+        </form>
+    </details>{{end}}
+</div>{{end}}

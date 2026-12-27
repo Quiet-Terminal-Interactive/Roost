@@ -1,0 +1,80 @@
+{{define "roles"}}<option value="viewer" {{if eq . "viewer" }}selected{{end}}>Viewer</option>
+<option value="editor" {{if eq . "editor" }}selected{{end}}>Editor</option>
+<option value="admin" {{if eq . "admin" }}selected{{end}}>Admin</option>
+<option value="owner" {{if eq . "owner" }}selected{{end}}>Owner</option>{{end}}
+{{define "content"}}{{$d := .Data}}{{$adm := .Can "admin"}}<div class="page-head">
+    <h1>Settings</h1>
+</div>
+<div class="stack narrow" style="max-width:860px">
+    {{if $adm}}<form method="post" class="card body">{{template "csrf" .}}<h2>General</h2>
+        <div class="opts">
+            <div class="field"><label for="name">Name</label><input id="name" name="name" type="text"
+                    value="{{.Org.Name}}" maxlength="80" required></div>
+            <div class="field"><label for="tz">Timezone</label><input id="tz" name="timezone" list="zones"
+                    value="{{.Org.Timezone}}" required><datalist id="zones">{{range $d.Zones}}<option>{{.}}</option>
+                    {{end}}</datalist></div>
+        </div><button class="btn primary">Save</button>
+    </form>{{end}}
+    <section class="card" id="members">
+        <header>
+            <h2>Members</h2>
+        </header>{{range $d.Members}}<div class="chan">{{template "av" dict "Name" .User.Name "Class" ""}}<div
+                class="grow">
+                <div class="name">{{.User.Name}}</div>
+                <div class="small muted">{{.User.Email}}</div>
+            </div>{{if $adm}}<form method="post" action="{{$.U " /members"}}/{{.User.ID}}/role">{{template "csrf"
+                $}}<select name="role" aria-label="Role of {{.User.Name}}" data-auto>{{template "roles" .Role}}</select>
+            </form>{{else}}<span class="loz">{{.Role}}</span>{{end}}{{if or $adm (eq .User.ID $.User.ID)}}<form
+                method="post" action="{{$.U " /members"}}/{{.User.ID}}/remove"
+                data-confirm="{{if eq .User.ID $.User.ID}}Leave this organisation?{{else}}Remove {{.User.Name}}?{{end}}">
+                {{template "csrf" $}}<button class="btn sm danger">{{if eq .User.ID
+                    $.User.ID}}Leave{{else}}Remove{{end}}</button></form>{{end}}</div>{{end}}
+        {{range $d.Invites}}<div class="chan">
+            <div class="grow">
+                <div class="name">{{.Email}}</div>
+                <div class="small muted">Invited as {{.Role}}, expires {{ago .ExpiresAt}}</div>
+            </div>{{if $adm}}<form method="post" action="{{$.U " /invites"}}/{{.ID}}/delete">{{template "csrf"
+                $}}<button class="btn sm danger">Cancel</button></form>{{end}}
+        </div>{{end}}
+        {{if $adm}}<div class="body">{{with $d.InviteLink}}<div class="flash ok"><span>{{if $.App.Cfg.SMTP.Host}}We
+                    emailed the invite. You can also share this link:{{else}}Send them this link. It's shown
+                    once:{{end}}<br><code>{{.}}</code> <button type="button" class="btn sm"
+                        data-copy="{{.}}">Copy</button></span></div>{{end}}<form method="post" action="{{.U "
+                /invites"}}" class="row">{{template "csrf" .}}<input name="email" type="email"
+                    placeholder="name@example.com" aria-label="Email" class="grow" style="width:auto" required><select
+                    name="role" aria-label="Role" style="width:auto">{{template "roles" "editor"}}</select><button
+                    class="btn primary">Invite</button></form>
+            <p class="help">Viewers can look. Editors write and publish. Admins also manage channels, webhooks, brand
+                and people. Owners also handle billing and deletion.</p>
+        </div>{{end}}
+    </section>
+    {{if .Can "editor"}}<section class="card" id="api">
+        <header>
+            <h2>API tokens</h2>{{with .App.Cfg.Docs}}<a href="{{.}}/api" target="_blank"
+                rel="noopener">Documentation</a>{{end}}
+        </header>{{range $d.Tokens}}<div class="chan">
+            <div class="grow">
+                <div class="name">{{.Name}}</div>
+                <div class="small muted"><code>{{.Prefix}}…</code> last used {{ago .LastUsed}}</div>
+            </div>
+            <form method="post" action="{{$.U " /tokens"}}/{{.ID}}/delete" data-confirm="Revoke this token?">{{template
+                "csrf" $}}<button class="btn sm danger">Revoke</button></form>
+        </div>{{end}}
+        <div class="body">{{with $d.NewToken}}<div class="flash ok"><span>Copy your token now. It won't be shown
+                    again.<br><code>{{.}}</code> <button type="button" class="btn sm"
+                        data-copy="{{.}}">Copy</button></span></div>{{end}}<form method="post" action="{{.U "
+                /tokens"}}" class="row">{{template "csrf" .}}<input name="name" type="text"
+                    placeholder="What is it for?" aria-label="Token name" class="grow" style="width:auto"
+                    required><button class="btn">Create token</button></form>
+            <p class="help">A token can do what you can do in this organisation.</p>
+        </div>
+    </section>{{end}}
+    {{if .Can "owner"}}<form method="post" action="{{.U " /delete"}}" class="card body"
+        data-confirm="Delete {{.Org.Name}} for good?">{{template "csrf" .}}<h2>Delete organisation</h2>
+        <p class="subtle">Removes its channels, posts, media and settings for everyone, and cancels any subscription.
+            Published posts stay on the platforms. This can't be undone.</p>
+        <div class="row"><input name="confirm" type="text" placeholder="Type {{.Org.Slug}} to confirm"
+                aria-label="Type {{.Org.Slug}} to confirm" class="grow" style="width:auto" autocomplete="off"
+                required><button class="btn danger">Delete organisation</button></div>
+    </form>{{end}}
+</div>{{end}}

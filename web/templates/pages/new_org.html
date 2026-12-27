@@ -1,0 +1,14 @@
+{{define "content"}}<div class="auth">
+    <div class="card">
+        <h1>New organisation</h1>
+        <p class="subtle">An organisation holds one brand or client: its channels, posts, media and people.</p>
+        <form method="post">{{template "csrf" .}}<div class="field"><label for="name">Name</label><input id="name"
+                    name="name" type="text" maxlength="80" required autofocus></div>
+            <div class="field"><label for="tz">Timezone</label><input id="tz" name="timezone" list="zones" data-guess
+                    required><datalist id="zones">{{range .Data}}<option>{{.}}</option>{{end}}</datalist>
+                <p class="help">The calendar uses this for everyone in the organisation.</p>
+            </div>
+            <button class="btn primary block">Create organisation</button>
+        </form>
+    </div>
+</div>{{end}}

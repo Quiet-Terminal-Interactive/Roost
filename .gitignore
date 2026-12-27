@@ -1,0 +1,7 @@
+/roost
+/dist
+/data
+/config.yml
+.env
+*.db
+*.db-*

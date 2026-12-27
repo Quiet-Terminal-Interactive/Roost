@@ -1,0 +1,5 @@
+:root { --qtidocs-accent: #0c66e4; --qtidocs-accent-contrast: #ffffff; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --qtidocs-accent: #579dff; --qtidocs-accent-contrast: #1d2125; }
+}
+:root[data-theme="dark"] { --qtidocs-accent: #579dff; --qtidocs-accent-contrast: #1d2125; }

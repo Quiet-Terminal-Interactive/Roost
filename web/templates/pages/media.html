@@ -1,0 +1,23 @@
+{{define "content"}}{{$s := .Data.Storage}}<div class="page-head">
+    <h1>Media</h1>
+    <div class="actions muted small">{{human $s.Used}}{{if ge $s.Max 0}} of {{human $s.Max}}{{end}} used</div>
+</div>
+{{if .Can "editor"}}<label class="drop" id="upload" data-url="{{.U " /media"}}"><input type="file" class="sr" multiple
+        accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/quicktime,video/webm"><span>Drop files here or
+        click to upload</span></label>{{end}}
+{{if .Data.Media}}<div class="lib">{{range .Data.Media}}<div class="item"><a href="{{file .Key}}" target="_blank"
+            rel="noopener">{{template "thumb" dict "Thumb" .Thumb "Alt" .Alt "Class" "img"}}</a>
+        <div class="info">
+            <div class="ellipsis" title="{{.Name}}">{{.Name}}</div>
+            <div class="muted">{{human .Size}}{{if .Width}} · {{.Width}}×{{.Height}}{{end}}</div>
+            {{if $.Can "editor"}}<form method="post" action="{{$.U " /media"}}/{{.ID}}" style="margin:6px 0">{{template
+                "csrf" $}}<input name="alt" type="text" value="{{.Alt}}" placeholder="Describe it"
+                    aria-label="Description of {{.Name}}" data-auto></form>
+            <div class="row"><a class="btn sm" href="{{$.U " /compose"}}?media={{.ID}}">Post</a>
+                <form method="post" action="{{$.U " /media"}}/{{.ID}}/delete" data-confirm="Delete this file?">
+                    {{template "csrf" $}}<button class="btn sm danger">Delete</button></form>
+            </div>{{end}}
+        </div>
+    </div>{{end}}</div>{{else}}<div class="empty">
+    <p>JPEG, PNG, GIF, WebP, MP4, MOV and WebM files you upload are kept here so you can use them again.</p>
+</div>{{end}}{{template "pager" .}}{{end}}
