@@ -28,8 +28,7 @@
         {{if .Orgs}}<div class="sep"></div>{{end}}<a href="/orgs/new">New organisation</a></div>
     </details>
     <span class="right"></span>
-    {{if .Can "editor"}}<a class="btn primary" data-key="c" title="Create post (C)" href="{{.U "
-      /compose"}}">Create</a>{{end}}
+    {{if .Can "editor"}}<a class="btn primary" data-key="c" title="Create post (C)" href="{{.U "/compose"}}">Create</a>{{end}}
     <details class="menu round end">
       <summary aria-label="Your account">{{template "av" dict "Name" .User.Name "Class" "sm"}}</summary>
       <div class="menu-list">
