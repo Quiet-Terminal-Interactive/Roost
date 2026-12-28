@@ -6,7 +6,13 @@
   const byId = new Map(S.channels.map((c) => [c.id, c]));
   const picked = new Map((S.post.targets || []).map((t) => [t.channel, { text: t.text || "", options: t.options || {} }]));
   let media = S.post.media || [], busy = 0, dirty = false;
+  if (!S.post.id) picked.forEach((t, id) => { if (byId.get(id)?.platform === "tiktok") t.options = {}; });
   text.value = S.post.text;
+
+  const creators = new Map(), panels = new Map();
+  const DISCLOSE = "You need to indicate if your content promotes yourself, a third party, or both.", PRIVATE = "Branded content visibility cannot be set to private.";
+  const undisclosed = (t) => !!t.options.disclose && !t.options.own_brand && !t.options.paid;
+  let blocked = "", saving = false;
 
   const count = (p, s) => {
     if (p !== "x") return [...s].length;
@@ -27,6 +33,11 @@
     if (v && im && !i.mixed) out.push("Images and video can't be mixed");
     if (v && im && i.mixed && media.length > i.max_images) out.push(`At most ${i.max_images} attachments`);
     (i.options || []).forEach((o) => { if (o.required && !t.options[o.name]) out.push(o.label + " is required"); });
+    if (i.id === "tiktok") {
+      const info = creators.get(c.id)?.info, long = info?.max_seconds && media.some((m) => m.type.startsWith("video/") && m.duration > info.max_seconds);
+      if (long) out.push(`The video is longer than the ${info.max_seconds} seconds this account can post`);
+      if (undisclosed(t)) out.push(DISCLOSE);
+    }
     return out;
   };
 
@@ -60,8 +71,73 @@
     return h("div", { class: "field" }, h("label", { for: id }, o.label + (o.required ? " (required)" : "")), input, o.help && h("p", { class: "help" }, o.help));
   }
 
+  function loadCreator(c) {
+    const s = { info: null, error: "" };
+    creators.set(c.id, s);
+    api(`${S.base}/channels/${c.id}/creator`).then((r) => (s.info = r), (e) => (s.error = e.message)).then(() => { panels.get(c.id)?.(); changed(true); });
+  }
+
+  function tiktokPanel(c) {
+    const o = picked.get(c.id).options, id = `tt-${c.id}`;
+    const set = (k, v) => { v ? (o[k] = v) : delete o[k]; update(); changed(); };
+    const box = (k, name) => { const input = h("input", { type: "checkbox", onchange: (e) => set(k, e.target.checked ? "1" : "") }); return { k, input, el: h("label", { class: "check" }, input, name) }; };
+    const who = h("div", {}), privacy = h("select", { id, onchange: (e) => set("privacy", e.target.value) }), privacyNote = h("p", { class: "help" });
+    const comments = box("comments", "Allow comments"), duet = box("duet", "Allow duets"), stitch = box("stitch", "Allow stitches");
+    const disclose = box("disclose", "Disclose promotional content"), own = box("own_brand", "Your brand"), paid = box("paid", "Branded content");
+    const label = h("p", { class: "help" }), brands = h("div", { style: "margin-left:24px" }, own.el, h("p", { class: "help" }, "You are promoting yourself or your own business."), paid.el, h("p", { class: "help" }, "You are promoting another brand or a third party."), label);
+
+    function update() {
+      const s = creators.get(c.id), info = s.info, video = media.some((m) => m.type.startsWith("video/")), photo = media.length > 0 && !video;
+      if (o.own_brand || o.paid) o.disclose = "1";
+      if (info) {
+        if (o.privacy && !info.privacy?.some(([v]) => v === o.privacy)) delete o.privacy;
+        if (info.no_comments) delete o.comments;
+        if (info.no_duet) delete o.duet;
+        if (info.no_stitch) delete o.stitch;
+      }
+      if (photo) { delete o.duet; delete o.stitch; }
+      who.replaceChildren(s.error ? h("div", { class: "flash error" }, h("span", {}, s.error + " "), h("button", { type: "button", class: "btn sm", onclick: () => { loadCreator(c); update(); changed(true); } }, "Try again"))
+        : h("p", { style: "margin:0 0 12px" }, info ? ["Posting to ", h("b", {}, info.name || c.name), info.handle && ` (@${info.handle})`].filter(Boolean) : "Checking the TikTok account…"));
+      privacy.replaceChildren(h("option", { value: "", disabled: true, selected: !o.privacy }, info ? "Choose…" : s.error ? "Not available" : "Loading…"),
+        ...(info?.privacy || []).map(([v, l]) => h("option", { value: v, selected: v === o.privacy, disabled: v === "SELF_ONLY" && !!o.paid, title: v === "SELF_ONLY" && o.paid ? PRIVATE : null }, l)));
+      privacy.disabled = !info;
+      privacyNote.textContent = o.paid ? PRIVATE : "";
+      for (const [b, off] of [[comments, info?.no_comments], [duet, info?.no_duet], [stitch, info?.no_stitch], [disclose], [own], [paid, o.privacy === "SELF_ONLY" && !o.paid]]) {
+        b.input.checked = !!o[b.k];
+        b.input.disabled = !!off || (!info && [comments, duet, stitch].includes(b));
+        b.el.style.opacity = b.input.disabled ? ".5" : "";
+        b.el.title = !off ? "" : b === paid ? PRIVATE : "Turned off in this account's TikTok settings";
+      }
+      duet.el.hidden = stitch.el.hidden = photo;
+      duet.el.style.display = stitch.el.style.display = photo ? "none" : "";
+      brands.hidden = !o.disclose;
+      label.textContent = o.paid || o.own_brand ? `Your photo/video will be labeled as '${o.paid ? "Paid partnership" : "Promotional content"}'.` : DISCLOSE;
+      if (o.privacy === "SELF_ONLY" && !o.paid) label.textContent += " " + PRIVATE;
+    }
+    disclose.input.addEventListener("change", (e) => { if (!e.target.checked) { delete o.own_brand; delete o.paid; delete o.disclose; update(); changed(); } });
+    if (!creators.has(c.id)) loadCreator(c);
+    panels.set(c.id, update);
+    update();
+    return h("div", {}, who, h("div", { class: "field" }, h("label", { for: id }, "Who can view (required)"), privacy, privacyNote),
+      h("div", { class: "field" }, comments.el, duet.el, stitch.el),
+      h("div", {}, disclose.el, h("p", { class: "help", style: "margin-left:24px" }, "Turn on if this promotes yourself, a brand, a product or a service."), brands));
+  }
+
+  function drawConsent() {
+    const list = [...picked].filter(([id]) => byId.get(id)?.platform === "tiktok"), box = $("#consent"), btn = $("#save");
+    const link = (href, name) => h("a", { href: "https://www.tiktok.com/legal/page/global/" + href + "/en", target: "_blank", rel: "noopener" }, name);
+    box.hidden = !list.length;
+    if (list.length) box.replaceChildren(h("div", {}, "By posting, you agree to TikTok's ", ...(list.some(([, t]) => t.options.paid) ? [link("bc-policy", "Branded Content Policy"), " and "] : []), link("music-usage-confirmation", "Music Usage Confirmation"), "."),
+      h("p", { class: "help" }, "After publishing, it may take a few minutes for the content to process and be visible on your TikTok profile."));
+    const why = list.some(([, t]) => undisclosed(t)) ? DISCLOSE : list.map(([id]) => creators.get(id)?.error).find(Boolean) || "";
+    blocked = why;
+    btn.disabled = saving || !!why;
+    btn.title = why;
+  }
+
   const open = new Set();
   function drawCustom() {
+    panels.clear();
     const list = [...picked.keys()].map((id) => byId.get(id)).filter(Boolean);
     $("#custom-wrap").hidden = !list.length;
     $("#custom").replaceChildren(...list.map((c) => {
@@ -70,7 +146,7 @@
         h("summary", {}, avatar(c, true), h("b", {}, label(c)), h("span", { class: "muted small" }, i.name), h("span", { class: "right small" + (need ? "" : " muted"), "data-state": c.id }, t.text ? "Own text" : "Same text")),
         h("div", { class: "body" },
           h("div", { class: "field" }, h("label", { for: "t-" + c.id }, "Text for this channel"), h("textarea", { id: "t-" + c.id, placeholder: "Leave empty to use the main text", oninput: (e) => { t.text = e.target.value; $(`[data-state="${c.id}"]`).textContent = t.text ? "Own text" : "Same text"; changed(); } }, t.text)),
-          (i.options || []).length > 0 && h("div", { class: "opts" }, i.options.map((o) => field(c, o)))));
+          c.platform === "tiktok" ? tiktokPanel(c) : (i.options || []).length > 0 && h("div", { class: "opts" }, i.options.map((o) => field(c, o)))));
       d.open = open.has(c.id) || need;
       return d;
     }));
@@ -144,7 +220,7 @@
   }
 
   let timer;
-  const changed = () => { dirty = true; clearTimeout(timer); timer = setTimeout(() => { draw(); drawLimit(); }, 60); };
+  const changed = (quiet) => { if (quiet !== true) dirty = true; drawConsent(); clearTimeout(timer); timer = setTimeout(() => { panels.forEach((f) => f()); draw(); drawLimit(); }, 60); };
 
   /* schedule box */
   const at = $("#at"), rep = $("#repeat");
@@ -159,7 +235,9 @@
   sync();
   async function save(action) {
     if (busy) return toast("Wait for the uploads to finish");
+    if (blocked && action !== "draft") return toast(blocked);
     const btns = $$("#save, #save-draft");
+    saving = true;
     btns.forEach((b) => (b.disabled = true));
     $("#error").hidden = true;
     try {
@@ -172,7 +250,9 @@
     } catch (e) {
       $("#error").textContent = e.message;
       $("#error").hidden = false;
+      saving = false;
       btns.forEach((b) => (b.disabled = false));
+      drawConsent();
     }
   }
   $("#save").onclick = () => save(mode());
@@ -186,5 +266,5 @@
   $("#thread").onclick = () => { text.focus(); document.execCommand("insertText", false, "\n\n---\n\n"); };
   dropTarget($(".editor"), add);
   addEventListener("beforeunload", (e) => { if (dirty) e.preventDefault(); });
-  drawChips(); drawCustom(); drawStrip(); draw();
+  drawChips(); drawCustom(); drawStrip(); draw(); drawConsent();
 })();

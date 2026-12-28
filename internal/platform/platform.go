@@ -91,6 +91,7 @@ type Media struct {
 	ThumbURL              string
 	Size                  int64
 	Width, Height         int
+	Duration              float64
 	Shrink                func(max int) ([]byte, int, int, error)
 }
 
@@ -175,6 +176,20 @@ type Metricser interface {
 type Chooser interface {
 	Choices(ctx context.Context, e *Env, c *Creds, field string) ([][2]string, error)
 }
+type Creatorer interface {
+	Creator(context.Context, *Env, *Creds) (Creator, error)
+}
+
+type Creator struct {
+	Name       string      `json:"name"`
+	Handle     string      `json:"handle"`
+	Privacy    [][2]string `json:"privacy"`
+	NoComments bool        `json:"no_comments"`
+	NoDuet     bool        `json:"no_duet"`
+	NoStitch   bool        `json:"no_stitch"`
+	MaxSeconds int         `json:"max_seconds"`
+}
+
 type Profiler interface {
 	UpdateProfile(context.Context, *Env, *Creds, *Profile) error
 }
@@ -306,6 +321,9 @@ func Check(i Info, max int, p *Post) []string {
 		if o.Required && p.Opt(o.Name, "") == "" {
 			out = append(out, o.Label+" is required")
 		}
+	}
+	if i.ID == "tiktok" {
+		out = append(out, checkTikTok(p)...)
 	}
 	return out
 }

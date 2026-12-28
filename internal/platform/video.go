@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strconv"
 	"strings"
 )
@@ -18,9 +19,9 @@ func (tiktok) Info() Info {
 	return Info{
 		ID: "tiktok", Name: "TikTok", Color: "#fe2c55", MaxChars: 2200, MaxImages: 35, MaxVideos: 1, NeedMedia: true, OAuth: true, NeedsApp: true,
 		Options: []Field{
-			{Name: "privacy", Label: "Who can view", Type: "choice", Help: "Only you, unless you pick something else."},
+			{Name: "privacy", Label: "Who can view", Type: "choice", Required: true},
 			{Name: "comments", Label: "Allow comments", Type: "bool"}, {Name: "duet", Label: "Allow duets", Type: "bool"}, {Name: "stitch", Label: "Allow stitches", Type: "bool"},
-			{Name: "own_brand", Label: "Promotes my own business", Type: "bool"}, {Name: "paid", Label: "Paid partnership", Type: "bool"},
+			{Name: "disclose", Label: "Disclose promotional content", Type: "bool"}, {Name: "own_brand", Label: "Your brand", Type: "bool"}, {Name: "paid", Label: "Branded content", Type: "bool"},
 		},
 		Help:    "By posting you agree to TikTok's Music Usage Confirmation.",
 		AppURL:  "https://developers.tiktok.com/apps/",
@@ -72,26 +73,73 @@ func (tiktok) RefreshToken(ctx context.Context, e *Env, c *Creds) error {
 }
 
 func (tiktok) Choices(ctx context.Context, e *Env, c *Creds, _ string) ([][2]string, error) {
+	cr, err := tiktok{}.Creator(ctx, e, c)
+	return cr.Privacy, err
+}
+
+func (tiktok) Creator(ctx context.Context, e *Env, c *Creds) (Creator, error) {
 	var out struct {
 		Data struct {
-			Levels []string `json:"privacy_level_options"`
+			Nickname   string   `json:"creator_nickname"`
+			Username   string   `json:"creator_username"`
+			Levels     []string `json:"privacy_level_options"`
+			NoComments bool     `json:"comment_disabled"`
+			NoDuet     bool     `json:"duet_disabled"`
+			NoStitch   bool     `json:"stitch_disabled"`
+			MaxSeconds int      `json:"max_video_post_duration_sec"`
 		}
+		Error struct{ Code, Message string }
 	}
 	if err := e.post(ctx, ttAPI+"/post/publish/creator_info/query/", bearer(c.Access), map[string]any{}, &out); err != nil {
-		return nil, err
+		return Creator{}, err
 	}
+	switch code := out.Error.Code; code {
+	case "", "ok":
+	case "spam_risk_too_many_posts":
+		return Creator{}, errors.New("this TikTok account has reached its daily posting limit. Try again later")
+	case "reached_active_user_cap":
+		return Creator{}, errors.New("this TikTok app has reached its daily limit of accounts. Try again tomorrow")
+	case "spam_risk_user_banned_from_posting":
+		return Creator{}, errors.New("TikTok has blocked this account from making new posts")
+	default:
+		return Creator{}, fmt.Errorf("this TikTok account can't post right now, try again later: %s", or(out.Error.Message, code))
+	}
+	d := out.Data
 	names := map[string]string{"PUBLIC_TO_EVERYONE": "Everyone", "MUTUAL_FOLLOW_FRIENDS": "Friends", "FOLLOWER_OF_CREATOR": "Followers", "SELF_ONLY": "Only me"}
-	var ch [][2]string
-	for _, l := range out.Data.Levels {
-		ch = append(ch, [2]string{l, or(names[l], l)})
+	cr := Creator{Name: d.Nickname, Handle: d.Username, NoComments: d.NoComments, NoDuet: d.NoDuet, NoStitch: d.NoStitch, MaxSeconds: d.MaxSeconds}
+	for _, l := range d.Levels {
+		cr.Privacy = append(cr.Privacy, [2]string{l, or(names[l], l)})
 	}
-	return ch, nil
+	return cr, nil
+}
+
+func checkTikTok(p *Post) []string {
+	var out []string
+	own, paid := p.Opt("own_brand", "") != "", p.Opt("paid", "") != ""
+	if p.Opt("disclose", "") != "" && !own && !paid {
+		out = append(out, "Say if the post promotes your brand, a third party, or both")
+	}
+	if paid && p.Opt("privacy", "") == "SELF_ONLY" {
+		out = append(out, "Branded content visibility cannot be set to private")
+	}
+	return out
 }
 
 func (tiktok) Publish(ctx context.Context, e *Env, c *Creds, p *Post) (Result, error) {
 	images, video := p.split()
+	cr, err := tiktok{}.Creator(ctx, e, c)
+	if err != nil {
+		return Result{}, err
+	}
+	privacy := p.Opt("privacy", "")
+	if !slices.ContainsFunc(cr.Privacy, func(l [2]string) bool { return l[0] == privacy }) {
+		return Result{}, errors.New("this TikTok account no longer allows the chosen \"Who can view\" setting. Duplicate the post and pick another")
+	}
+	if video != nil && cr.MaxSeconds > 0 && video.Duration > float64(cr.MaxSeconds) {
+		return Result{}, fmt.Errorf("the video is longer than the %d seconds this TikTok account can post", cr.MaxSeconds)
+	}
 	info := map[string]any{
-		"privacy_level": p.Opt("privacy", "SELF_ONLY"), "disable_comment": p.Opt("comments", "") == "",
+		"privacy_level": privacy, "disable_comment": cr.NoComments || p.Opt("comments", "") == "",
 		"brand_organic_toggle": p.Opt("own_brand", "") != "", "brand_content_toggle": p.Opt("paid", "") != "",
 	}
 	var out struct {
@@ -101,7 +149,7 @@ func (tiktok) Publish(ctx context.Context, e *Env, c *Creds, p *Post) (Result, e
 		}
 	}
 	if video != nil {
-		info["title"], info["disable_duet"], info["disable_stitch"] = p.Text, p.Opt("duet", "") == "", p.Opt("stitch", "") == ""
+		info["title"], info["disable_duet"], info["disable_stitch"] = p.Text, cr.NoDuet || p.Opt("duet", "") == "", cr.NoStitch || p.Opt("stitch", "") == ""
 		chunk, n := video.Size, int64(1)
 		if video.Size > 64<<20 {
 			chunk = 32 << 20
@@ -136,7 +184,7 @@ func (tiktok) Publish(ctx context.Context, e *Env, c *Creds, p *Post) (Result, e
 		}
 	}
 	r := Result{ID: out.Data.ID}
-	err := e.poll(ctx, 150, func() (bool, error) {
+	err = e.poll(ctx, 150, func() (bool, error) {
 		var s struct {
 			Data struct {
 				Status string

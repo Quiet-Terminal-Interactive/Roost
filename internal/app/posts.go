@@ -64,7 +64,7 @@ func ParseTime(o *store.Org, s string) (time.Time, error) {
 }
 
 func (a *App) platformMedia(m store.Media) *platform.Media {
-	pm := &platform.Media{Path: a.Media.Path(m.Key), Name: m.Name, Mime: m.Mime, Alt: m.Alt, Size: m.Size, Width: m.Width, Height: m.Height, URL: a.FileURL(m.Key), JPEGURL: a.FileURL(m.Key)}
+	pm := &platform.Media{Path: a.Media.Path(m.Key), Name: m.Name, Mime: m.Mime, Alt: m.Alt, Size: m.Size, Width: m.Width, Height: m.Height, Duration: m.Duration, URL: a.FileURL(m.Key), JPEGURL: a.FileURL(m.Key)}
 	if m.JPEG != "" {
 		pm.JPEGURL = a.FileURL(m.JPEG)
 	}

@@ -153,6 +153,7 @@ func (s *Server) routes() {
 	org("POST /channels/{id}/toggle", "admin", s.toggleChannel)
 	org("POST /channels/{id}/delete", "admin", s.deleteChannel)
 	org("GET /channels/{id}/choices/{field}", "editor", s.choices)
+	org("GET /channels/{id}/creator", "editor", s.creator)
 	org("GET /brand", "viewer", s.brandPage)
 	org("POST /brand", "admin", s.saveBrand)
 	org("POST /brand/{id}/sync", "admin", s.syncBrand)

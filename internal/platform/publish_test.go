@@ -87,7 +87,7 @@ func TestPublish(t *testing.T) {
 			rules: [][2]string{{"POST /3/threads_publish", `{"id":"m"}`}, {"POST /3/threads", `{"id":"c"}`}, {"GET /c?fields=status", `{"status":"FINISHED"}`}, {"GET /m?fields=permalink", `{"id":"m","permalink":"https://th.test/m"}`}},
 			url:   "https://th.test/m", want: []string{"reply_to_id=m"}},
 		{name: "video", platform: "tiktok", media: []string{vid}, text: "clip", opts: map[string]string{"privacy": "SELF_ONLY"},
-			rules: [][2]string{{"POST /video/init/", `{"data":{"publish_id":"p","upload_url":"https://up.test/x"}}`}, {"PUT up.test/x", ""}, {"POST /status/fetch/", `{"data":{"status":"PUBLISH_COMPLETE"}}`}},
+			rules: [][2]string{{"POST /creator_info/query/", `{"data":{"privacy_level_options":["SELF_ONLY"]},"error":{"code":"ok"}}`}, {"POST /video/init/", `{"data":{"publish_id":"p","upload_url":"https://up.test/x"}}`}, {"PUT up.test/x", ""}, {"POST /status/fetch/", `{"data":{"status":"PUBLISH_COMPLETE"}}`}},
 			want:  []string{`"total_chunk_count":1`, `"privacy_level":"SELF_ONLY"`}},
 		{name: "video", platform: "youtube", media: []string{vid}, text: "My title\nmore", rules: [][2]string{{"POST uploadType=resumable", "header:Location=https://up.test/y"}, {"PUT up.test/y", `{"id":"vv"}`}}, url: "https://www.youtube.com/watch?v=vv", want: []string{`"title":"My title"`}},
 		{name: "image", platform: "linkedin", media: []string{img}, text: "Hello (world) #tag", creds: map[string]string{"urn": "urn:li:person:1"},

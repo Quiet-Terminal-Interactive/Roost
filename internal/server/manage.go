@@ -281,6 +281,29 @@ func (s *Server) choices(c *Ctx) error {
 	return c.json(200, map[string]any{"choices": list})
 }
 
+func (s *Server) creator(c *Ctx) error {
+	a, err := s.account(c)
+	if err != nil {
+		return err
+	}
+	p, _ := platform.Get(a.Platform)
+	cp, ok := p.(platform.Creatorer)
+	if !ok {
+		return app.ErrNotFound
+	}
+	cr, err := s.app.Creds(c, a.ID)
+	if err != nil {
+		return app.Fail("%v", err)
+	}
+	ctx, cancel := context.WithTimeout(c, 30*time.Second)
+	defer cancel()
+	info, err := cp.Creator(ctx, s.app.Env, cr)
+	if err != nil {
+		return app.Fail("%v", err)
+	}
+	return c.json(200, info)
+}
+
 /* ---------- brand ---------- */
 
 func (s *Server) brandPage(c *Ctx) error {

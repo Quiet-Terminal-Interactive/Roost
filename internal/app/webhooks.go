@@ -58,10 +58,12 @@ type MediaJSON struct {
 	Name  string `json:"name"`
 	Size  string `json:"size,omitempty"`
 	Alt   string `json:"alt"`
+
+	Duration float64 `json:"duration,omitempty"`
 }
 
 func (a *App) MediaJSON(m store.Media) MediaJSON {
-	j := MediaJSON{ID: m.ID, URL: a.FileURL(m.Key), Type: m.Mime, Name: m.Name, Alt: m.Alt, Size: media.Human(m.Size)}
+	j := MediaJSON{ID: m.ID, URL: a.FileURL(m.Key), Type: m.Mime, Name: m.Name, Alt: m.Alt, Size: media.Human(m.Size), Duration: m.Duration}
 	if m.Thumb != "" {
 		j.Thumb = a.FileURL(m.Thumb)
 	}
