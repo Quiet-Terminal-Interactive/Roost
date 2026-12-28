@@ -6,7 +6,7 @@
         <div>
             <div class="label" style="margin-bottom:8px">Channels</div>{{if $d.Accounts}}<div id="chips" class="chips">
             </div>{{else}}<div id="chips"></div>
-            <div class="flash">No channels yet.&nbsp;<a href="{{.U " /channels"}}">Connect one</a></div>{{end}}
+            <div class="flash">No channels yet.&nbsp;<a href="{{.U "/channels"}}">Connect one</a></div>{{end}}
         </div>
         <div class="editor"><label for="text" class="sr">Post text</label><textarea id="text"
                 placeholder="What do you want to say?" autofocus></textarea>
@@ -30,8 +30,7 @@
             <h2>When</h2>
             <label class="check"><input type="radio" name="action" value="queue" {{if
                     $d.Next}}checked{{else}}disabled{{end}}> Add to queue</label>
-            <p class="help" style="margin:0 0 8px 24px">{{if $d.Next}}Next free time: {{$d.Next}}{{else}}<a href="{{.U "
-                    /queue"}}">Set posting times</a> to use the queue{{end}}</p>
+            <p class="help" style="margin:0 0 8px 24px">{{if $d.Next}}Next free time: {{$d.Next}}{{else}}<a href="{{.U "/queue"}}">Set posting times</a> to use the queue{{end}}</p>
             <label class="check"><input type="radio" name="action" value="schedule" {{if not $d.Next}}checked{{end}}>
                 Pick a time</label>
             <div id="at-field" style="margin:4px 0 8px 24px"><input type="datetime-local" id="at"
@@ -61,4 +60,4 @@
 </div>
 <div id="icons" hidden>{{range allplatforms}}{{template "pi" dict "ID" .ID "Class" ""}}{{end}}</div>{{end}}
 {{define "scripts"}}
-<script src="{{asset " static/composer.js"}}"></script>{{end}}
+<script src="{{asset "static/composer.js"}}"></script>{{end}}
