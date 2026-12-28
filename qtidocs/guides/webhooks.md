@@ -12,12 +12,12 @@ Paste the URL and Roost works out the format. Discord and Slack get a message, a
 
 ## Events
 
-| Event | When |
-| --- | --- |
+| Event            | When                         |
+| ---------------- | ---------------------------- |
 | `post.published` | It went out on every channel |
-| `post.partial` | It went out on some channels |
-| `post.failed` | It failed on every channel |
-| `post.scheduled` | It was scheduled or queued |
+| `post.partial`   | It went out on some channels |
+| `post.failed`    | It failed on every channel   |
+| `post.scheduled` | It was scheduled or queued   |
 
 A webhook can also be limited to posts that include one channel.
 
@@ -25,17 +25,19 @@ A webhook can also be limited to posts that include one channel.
 
 Discord and Slack messages use a template. The default is the text followed by the links.
 
-| Variable | Becomes |
-| --- | --- |
-| `{text}` | The main text |
-| `{links}` | A link for each channel |
-| `{url}` | The first link |
-| `{author}` | Who wrote it |
-| `{time}` | When it was scheduled for |
-| `{status}` | The post's status |
+| Variable   | Becomes                      |
+| ---------- | ---------------------------- |
+| `{text}`   | The main text                |
+| `{links}`  | A link for each channel      |
+| `{url}`    | The first link               |
+| `{author}` | Who wrote it                 |
+| `{time}`   | When it was scheduled for    |
+| `{status}` | The post's status            |
 | `{errors}` | What went wrong, if anything |
 
 When a post fails on any channel, the errors are added to the end even if the template leaves them out.
+
+To ping a Discord role, put `<@&ROLE_ID>` in the template. Mentions in the post's own text don't ping anyone.
 
 ## Retries
 

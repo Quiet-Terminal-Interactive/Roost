@@ -8,6 +8,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -126,6 +127,18 @@ func (a *App) enqueue(ctx context.Context, o *store.Org, h store.Webhook, event 
 
 const defaultTemplate = "{text}\n\n{links}"
 
+var roleMention = regexp.MustCompile(`<@&(\d+)>`)
+
+func templateRoles(tpl string) []string {
+	roles := []string{}
+	for _, m := range roleMention.FindAllStringSubmatch(tpl, -1) {
+		if !slices.Contains(roles, m[1]) {
+			roles = append(roles, m[1])
+		}
+	}
+	return roles
+}
+
 func (a *App) payload(o *store.Org, h store.Webhook, event string, p *Full) any {
 	j := a.JSON(p)
 	if h.Kind == "json" {
@@ -190,7 +203,7 @@ func (a *App) payload(o *store.Org, h store.Webhook, event string, p *Full) any 
 		}
 		return map[string]any{"text": platform.Clip(orText(body, "New post"), 300), "blocks": blocks}
 	}
-	out := map[string]any{"content": orText(body, "New post"), "username": o.Name, "allowed_mentions": map[string]any{"parse": []string{}}}
+	out := map[string]any{"content": orText(body, "New post"), "username": o.Name, "allowed_mentions": map[string]any{"parse": []string{}, "roles": templateRoles(h.Template)}}
 	if strings.Contains(strings.ToLower(o.Name), "discord") || strings.Contains(strings.ToLower(o.Name), "clyde") {
 		delete(out, "username")
 	}
